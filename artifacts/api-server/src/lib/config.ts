@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { DEFAULT_CALENDARS } from "@workspace/relay-sdk";
 import { logger } from "./logger";
 
 function intEnv(name: string, fallback: number): number {
@@ -22,6 +23,16 @@ function serverSecret(): Buffer {
   return randomBytes(32);
 }
 
+function otsCalendars(): string[] {
+  const raw = process.env["RELAY_OTS_CALENDARS"];
+  if (!raw) return DEFAULT_CALENDARS;
+  if (raw === "none") return [];
+  return raw
+    .split(",")
+    .map((s) => s.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+}
+
 export const config = {
   /** base64url Ed25519 public key that certifies ARIA keys (Charter §6.1). */
   rootPublicKey: process.env["RELAY_ROOT_PUBLIC_KEY"] || null,
@@ -36,6 +47,12 @@ export const config = {
   heartbeatGraceMs: intEnv("RELAY_HEARTBEAT_GRACE_HOURS", 72) * HOUR,
   /** Undelivered ciphertext is dropped after this long (Charter §2.5). */
   messageTtlMs: intEnv("RELAY_MESSAGE_TTL_DAYS", 30) * 24 * HOUR,
+  /** ARIA manifest changes take effect only after this notice (Charter §6.5, §13). */
+  manifestNoticeMs: intEnv("RELAY_MANIFEST_NOTICE_HOURS", 14 * 24) * HOUR,
+  /** How often new ledger entries are rolled into an anchored checkpoint (Charter §7.1). */
+  checkpointIntervalMs: intEnv("RELAY_CHECKPOINT_SECONDS", 60 * 60) * 1000,
+  /** OpenTimestamps calendars; set RELAY_OTS_CALENDARS=none to disable Bitcoin anchoring. */
+  otsCalendars: otsCalendars(),
   /** Allowed clock skew for signed requests. */
   requestSkewMs: 60 * 1000,
   /** Allowed clock skew for signed ledger acts. */

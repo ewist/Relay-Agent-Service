@@ -31,14 +31,12 @@ router.post("/messages", requireAgent, async (req, res) => {
 
   const expiresAt = new Date(Date.now() + config.messageTtlMs);
   const id = `msg_${b64url.encode(randomBytes(16))}`;
-  await db
-    .insert(messagesTable)
-    .values({
-      id,
-      recipientId: recipient.id,
-      ciphertext: body.ciphertext,
-      expiresAt,
-    });
+  await db.insert(messagesTable).values({
+    id,
+    recipientId: recipient.id,
+    ciphertext: body.ciphertext,
+    expiresAt,
+  });
 
   res.status(202).json({ id, expiresAt: expiresAt.toISOString() });
 });

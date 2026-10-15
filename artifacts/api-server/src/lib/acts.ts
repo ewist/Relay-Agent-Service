@@ -1,13 +1,14 @@
 import {
   agentsTable,
   ariaKeysTable,
+  ariaManifestsTable,
   ledgerTable,
   type AgentStatus,
 } from "@workspace/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@workspace/db";
-import { currentAriaKey, platformStatus } from "./aria";
+import { currentAriaKey, currentManifest, platformStatus } from "./aria";
 import { config } from "./config";
 import {
   ariaKidFor,
@@ -44,6 +45,14 @@ const payloads = {
   // ARIA acts
   "aria.rotate": z
     .object({ type: z.literal("aria.rotate"), at, publicKey })
+    .strict(),
+  "aria.manifest": z
+    .object({
+      type: z.literal("aria.manifest"),
+      at,
+      manifestHash: z.string().regex(/^[0-9a-f]{64}$/),
+      effectiveAt: at,
+    })
     .strict(),
   "aria.heartbeat": z
     .object({ type: z.literal("aria.heartbeat"), at })
@@ -99,6 +108,28 @@ const payloads = {
 } as const;
 
 type ActType = keyof typeof payloads;
+
+// ARIA can always keep herself alive, rotate, and declare her powers. Every
+// other act must appear in her capability manifest in effect (Charter §6.5).
+export const GATED_ACTS = [
+  "aria.bind",
+  "aria.inspect",
+  "aria.enforce",
+  "aria.canary",
+] as const;
+
+export const ManifestDocument = z
+  .object({
+    version: z.literal(1),
+    name: z.string().max(100),
+    description: z.string().max(2000).optional(),
+    relay: z
+      .object({ acts: z.array(z.enum(GATED_ACTS)).max(GATED_ACTS.length) })
+      .strict(),
+    // OpenAPI description of the APIs ARIA exposes, so agents can see them.
+    exposes: z.record(z.unknown()).optional(),
+  })
+  .strict();
 const ROOT_ACTS = new Set<ActType>(["aria.certify", "aria.revoke"]);
 // Administrative acts are frozen in safe mode until ARIA sends a heartbeat (Charter §8.1).
 const FROZEN_IN_SAFE_MODE = new Set<ActType>([
@@ -120,9 +151,15 @@ export interface SubmittedAct {
   payload: Record<string, unknown>;
   sig: string;
   subject?: { agentId: string; salt: string };
+  document?: string;
 }
 
-export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
+export async function submitAct({
+  payload: raw,
+  sig,
+  subject,
+  document,
+}: SubmittedAct) {
   const type = raw["type"];
   if (typeof type !== "string" || !(type in payloads))
     throw new HttpError(400, `Unknown act type "${String(type)}"`);
@@ -159,6 +196,22 @@ export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
           409,
           "Relay is in safe mode; send a heartbeat first",
         );
+      }
+      if ((GATED_ACTS as readonly string[]).includes(actType)) {
+        const manifest = await currentManifest(tx);
+        if (!manifest) {
+          throw new HttpError(
+            403,
+            "ARIA must publish a capability manifest first",
+          );
+        }
+        const declared = ManifestDocument.parse(JSON.parse(manifest.document));
+        if (!(declared.relay.acts as string[]).includes(actType)) {
+          throw new HttpError(
+            403,
+            `${actType} is not in ARIA's capability manifest`,
+          );
+        }
       }
     }
 
@@ -270,6 +323,53 @@ export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
             .set({ status })
             .where(eq(agentsTable.id, target.id));
         break;
+      }
+      case "aria.manifest": {
+        if (document === undefined) {
+          throw new HttpError(
+            400,
+            "aria.manifest requires the manifest document",
+          );
+        }
+        if (sha256hex(document) !== payload.manifestHash) {
+          throw new HttpError(
+            400,
+            "document does not match payload.manifestHash",
+          );
+        }
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(document);
+        } catch {
+          throw new HttpError(400, "Manifest document is not JSON");
+        }
+        ManifestDocument.parse(parsed);
+        // The first manifest takes effect at once; later ones need public notice.
+        const effectiveAt = new Date(payload.effectiveAt);
+        const inEffect = await currentManifest(tx);
+        const earliest = inEffect
+          ? now.getTime() + config.manifestNoticeMs - config.actSkewMs
+          : now.getTime() - config.actSkewMs;
+        if (effectiveAt.getTime() < earliest) {
+          throw new HttpError(
+            400,
+            `Manifest changes need ${config.manifestNoticeMs / 3_600_000}h notice; effectiveAt is too early`,
+          );
+        }
+        const entry = await appendEntry(tx, {
+          kind: actType,
+          payload: raw,
+          signer,
+          sig,
+        });
+        await tx.insert(ariaManifestsTable).values({
+          hash: payload.manifestHash,
+          document,
+          ledgerSeq: entry.seq,
+          publishedAt: now,
+          effectiveAt,
+        });
+        return entry;
       }
       case "aria.heartbeat":
       case "aria.inspect":

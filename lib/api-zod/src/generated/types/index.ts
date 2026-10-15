@@ -18,7 +18,7 @@
  * base64url Ed25519 signature over the canonical JSON (sorted keys, no
  * whitespace) of the payload.
  *
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 
 export * from './ackRequest';
@@ -28,6 +28,11 @@ export * from './agentRole';
 export * from './agentStatus';
 export * from './ariaKey';
 export * from './ariaKeyChain';
+export * from './ariaManifest';
+export * from './ariaManifestDocument';
+export * from './checkpoint';
+export * from './checkpointOtsStatus';
+export * from './entryProof';
 export * from './error';
 export * from './errorResponse';
 export * from './healthStatus';
@@ -35,9 +40,12 @@ export * from './inbox';
 export * from './inboxMessage';
 export * from './ledgerEntry';
 export * from './ledgerEntryPayload';
+export * from './listCheckpointsParams';
 export * from './listLedgerParams';
 export * from './platformStatus';
 export * from './platformStatusLedgerHead';
+export * from './proofStep';
+export * from './proofStepSide';
 export * from './registerAgentRequest';
 export * from './registrationChallenge';
 export * from './sendMessageRequest';

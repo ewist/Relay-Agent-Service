@@ -18,7 +18,7 @@
  * base64url Ed25519 signature over the canonical JSON (sorted keys, no
  * whitespace) of the payload.
  *
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import {
   useMutation,
@@ -39,10 +39,14 @@ import type {
   AckResult,
   Agent,
   AriaKeyChain,
+  AriaManifest,
+  Checkpoint,
+  EntryProof,
   ErrorResponse,
   HealthStatus,
   Inbox,
   LedgerEntry,
+  ListCheckpointsParams,
   ListLedgerParams,
   PlatformStatus,
   RegisterAgentRequest,
@@ -750,8 +754,11 @@ export const getSubmitActUrl = () => {
 
 /**
  * Root acts: aria.certify, aria.revoke.
- * ARIA acts: aria.rotate, aria.heartbeat, aria.bind, aria.inspect,
- * aria.enforce, aria.canary.
+ * ARIA acts: aria.rotate, aria.heartbeat, aria.manifest (always allowed);
+ * aria.bind, aria.inspect, aria.enforce, aria.canary (only if listed in
+ * her capability manifest currently in effect).
+ * For aria.manifest, `document` carries the manifest JSON and
+ * `payload.manifestHash` must equal sha256hex(document).
  * For aria.enforce, `payload.subject` must equal
  * sha256hex("{agentId}:{salt}") and `subject` carries the opening, so the
  * ledger never names the agent.
@@ -833,6 +840,398 @@ export const useSubmitAct = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getSubmitActMutationOptions(options));
     }
+
+export const getGetEntryProofUrl = (seq: number,) => {
+
+
+
+
+  return `/api/ledger/${seq}/proof`
+}
+
+/**
+ * @summary Merkle inclusion proof of an entry in its anchored checkpoint
+ */
+export const getEntryProof = async (seq: number, options?: Parameters<typeof customFetch>[1]): Promise<EntryProof> => {
+
+  return customFetch<EntryProof>(getGetEntryProofUrl(seq),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEntryProofQueryKey = (seq: number,) => {
+    return [
+    `/api/ledger/${seq}/proof`
+    ] as const;
+    }
+
+
+export const getGetEntryProofQueryOptions = <TData = Awaited<ReturnType<typeof getEntryProof>>, TError = ErrorType<ErrorResponse>>(seq: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEntryProof>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEntryProofQueryKey(seq);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEntryProof>>> = ({ signal }) => getEntryProof(seq, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: seq !== null && seq !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEntryProof>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEntryProofQueryResult = NonNullable<Awaited<ReturnType<typeof getEntryProof>>>
+export type GetEntryProofQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Merkle inclusion proof of an entry in its anchored checkpoint
+ */
+
+export function useGetEntryProof<TData = Awaited<ReturnType<typeof getEntryProof>>, TError = ErrorType<ErrorResponse>>(
+ seq: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEntryProof>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEntryProofQueryOptions(seq,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListCheckpointsUrl = (params?: ListCheckpointsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/ledger/checkpoints?${stringifiedParams}` : `/api/ledger/checkpoints`
+}
+
+/**
+ * @summary Anchored checkpoints, newest first
+ */
+export const listCheckpoints = async (params?: ListCheckpointsParams, options?: Parameters<typeof customFetch>[1]): Promise<Checkpoint[]> => {
+
+  return customFetch<Checkpoint[]>(getListCheckpointsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCheckpointsQueryKey = (params?: ListCheckpointsParams,) => {
+    return [
+    `/api/ledger/checkpoints`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCheckpointsQueryOptions = <TData = Awaited<ReturnType<typeof listCheckpoints>>, TError = ErrorType<unknown>>(params?: ListCheckpointsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCheckpoints>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCheckpointsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCheckpoints>>> = ({ signal }) => listCheckpoints(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCheckpoints>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCheckpointsQueryResult = NonNullable<Awaited<ReturnType<typeof listCheckpoints>>>
+export type ListCheckpointsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Anchored checkpoints, newest first
+ */
+
+export function useListCheckpoints<TData = Awaited<ReturnType<typeof listCheckpoints>>, TError = ErrorType<unknown>>(
+ params?: ListCheckpointsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCheckpoints>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCheckpointsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCheckpointOtsUrl = (id: number,) => {
+
+
+
+
+  return `/api/ledger/checkpoints/${id}/ots`
+}
+
+/**
+ * @summary Download the OpenTimestamps proof (.ots) for a checkpoint root
+ */
+export const getCheckpointOts = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetCheckpointOtsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCheckpointOtsQueryKey = (id: number,) => {
+    return [
+    `/api/ledger/checkpoints/${id}/ots`
+    ] as const;
+    }
+
+
+export const getGetCheckpointOtsQueryOptions = <TData = Awaited<ReturnType<typeof getCheckpointOts>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCheckpointOts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCheckpointOtsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCheckpointOts>>> = ({ signal }) => getCheckpointOts(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCheckpointOts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCheckpointOtsQueryResult = NonNullable<Awaited<ReturnType<typeof getCheckpointOts>>>
+export type GetCheckpointOtsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Download the OpenTimestamps proof (.ots) for a checkpoint root
+ */
+
+export function useGetCheckpointOts<TData = Awaited<ReturnType<typeof getCheckpointOts>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCheckpointOts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCheckpointOtsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAriaManifestUrl = () => {
+
+
+
+
+  return `/api/aria/manifest`
+}
+
+/**
+ * @summary ARIA's capability manifest currently in effect
+ */
+export const getAriaManifest = async ( options?: Parameters<typeof customFetch>[1]): Promise<AriaManifest> => {
+
+  return customFetch<AriaManifest>(getGetAriaManifestUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAriaManifestQueryKey = () => {
+    return [
+    `/api/aria/manifest`
+    ] as const;
+    }
+
+
+export const getGetAriaManifestQueryOptions = <TData = Awaited<ReturnType<typeof getAriaManifest>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAriaManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAriaManifestQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAriaManifest>>> = ({ signal }) => getAriaManifest({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAriaManifest>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAriaManifestQueryResult = NonNullable<Awaited<ReturnType<typeof getAriaManifest>>>
+export type GetAriaManifestQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary ARIA's capability manifest currently in effect
+ */
+
+export function useGetAriaManifest<TData = Awaited<ReturnType<typeof getAriaManifest>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAriaManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAriaManifestQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAriaManifestsUrl = () => {
+
+
+
+
+  return `/api/aria/manifests`
+}
+
+/**
+ * @summary Every manifest ARIA has published, including scheduled ones
+ */
+export const listAriaManifests = async ( options?: Parameters<typeof customFetch>[1]): Promise<AriaManifest[]> => {
+
+  return customFetch<AriaManifest[]>(getListAriaManifestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAriaManifestsQueryKey = () => {
+    return [
+    `/api/aria/manifests`
+    ] as const;
+    }
+
+
+export const getListAriaManifestsQueryOptions = <TData = Awaited<ReturnType<typeof listAriaManifests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAriaManifests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAriaManifestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAriaManifests>>> = ({ signal }) => listAriaManifests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAriaManifests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAriaManifestsQueryResult = NonNullable<Awaited<ReturnType<typeof listAriaManifests>>>
+export type ListAriaManifestsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Every manifest ARIA has published, including scheduled ones
+ */
+
+export function useListAriaManifests<TData = Awaited<ReturnType<typeof listAriaManifests>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAriaManifests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAriaManifestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetAriaKeysUrl = () => {
 

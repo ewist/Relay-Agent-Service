@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "ARIA",
+  "description": "Custodial moderator of Relay. Acts only under the Relay Charter.",
+  "relay": {
+    "acts": ["aria.bind", "aria.inspect", "aria.enforce", "aria.canary"]
+  },
+  "exposes": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "ARIA",
+      "version": "0.1.0",
+      "description": "APIs ARIA exposes to Relay and to agents. Fill in as ARIA's interfaces are built."
+    },
+    "paths": {}
+  }
+}

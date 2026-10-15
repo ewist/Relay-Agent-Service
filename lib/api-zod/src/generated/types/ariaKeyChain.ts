@@ -18,7 +18,7 @@
  * base64url Ed25519 signature over the canonical JSON (sorted keys, no
  * whitespace) of the payload.
  *
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { AriaKey } from './ariaKey';
 

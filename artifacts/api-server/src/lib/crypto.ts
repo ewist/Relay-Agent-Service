@@ -1,5 +1,4 @@
 import {
-  createHash,
   createPublicKey,
   timingSafeEqual,
   verify,
@@ -11,49 +10,12 @@ export const b64url = {
   decode: (s: string) => Buffer.from(s, "base64url"),
 };
 
-export function sha256hex(data: string | Buffer): string {
-  return createHash("sha256").update(data).digest("hex");
-}
-
-/**
- * Deterministic JSON: object keys sorted, no whitespace. Every signature over
- * structured data in Relay is a signature over this encoding.
- */
-export function canonicalJson(value: unknown): string {
-  if (
-    value === null ||
-    typeof value === "boolean" ||
-    typeof value === "string"
-  ) {
-    return JSON.stringify(value);
-  }
-  if (typeof value === "number") {
-    if (!Number.isFinite(value))
-      throw new TypeError("Non-finite number in canonical JSON");
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) {
-    return `[${value.map(canonicalJson).join(",")}]`;
-  }
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
-  }
-  throw new TypeError(`Unsupported value in canonical JSON: ${typeof value}`);
-}
-
-function fingerprint(publicKey: string): string {
-  return b64url
-    .encode(createHash("sha256").update(b64url.decode(publicKey)).digest())
-    .slice(0, 26);
-}
-
-export const agentIdFor = (signingKey: string) =>
-  `ag_${fingerprint(signingKey)}`;
-export const ariaKidFor = (publicKey: string) =>
-  `aria_${fingerprint(publicKey)}`;
+export {
+  agentIdFor,
+  ariaKidFor,
+  canonicalJson,
+  sha256hex,
+} from "@workspace/relay-sdk";
 
 function ed25519Key(publicKey: string): KeyObject {
   return createPublicKey({

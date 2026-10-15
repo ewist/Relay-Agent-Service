@@ -18,7 +18,7 @@
  * base64url Ed25519 signature over the canonical JSON (sorted keys, no
  * whitespace) of the payload.
  *
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import * as zod from 'zod';
 
@@ -174,8 +174,11 @@ export const ListLedgerResponse = zod.array(ListLedgerResponseItem)
 
 /**
  * Root acts: aria.certify, aria.revoke.
- * ARIA acts: aria.rotate, aria.heartbeat, aria.bind, aria.inspect,
- * aria.enforce, aria.canary.
+ * ARIA acts: aria.rotate, aria.heartbeat, aria.manifest (always allowed);
+ * aria.bind, aria.inspect, aria.enforce, aria.canary (only if listed in
+ * her capability manifest currently in effect).
+ * For aria.manifest, `document` carries the manifest JSON and
+ * `payload.manifestHash` must equal sha256hex(document).
  * For aria.enforce, `payload.subject` must equal
  * sha256hex("{agentId}:{salt}") and `subject` carries the opening, so the
  * ledger never names the agent.
@@ -183,6 +186,8 @@ export const ListLedgerResponse = zod.array(ListLedgerResponseItem)
  */
 export const submitActBodySigRegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
 export const submitActBodySubjectSaltMax = 128;
+
+export const submitActBodyDocumentMax = 100000;
 
 
 
@@ -195,7 +200,8 @@ export const SubmitActBody = zod.object({
   "subject": zod.object({
   "agentId": zod.string(),
   "salt": zod.string().max(submitActBodySubjectSaltMax)
-}).optional()
+}).optional(),
+  "document": zod.string().max(submitActBodyDocumentMax).optional()
 })
 
 export const SubmitActResponse = zod.object({
@@ -208,6 +214,102 @@ export const SubmitActResponse = zod.object({
   "prev": zod.string(),
   "hash": zod.string()
 })
+
+
+/**
+ * @summary Merkle inclusion proof of an entry in its anchored checkpoint
+ */
+
+
+
+export const GetEntryProofParams = zod.object({
+  "seq": zod.coerce.number().int().min(1)
+})
+
+export const GetEntryProofResponse = zod.object({
+  "seq": zod.number().int(),
+  "entryHash": zod.string(),
+  "checkpoint": zod.object({
+  "id": zod.number().int(),
+  "fromSeq": zod.number().int(),
+  "toSeq": zod.number().int(),
+  "root": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "otsStatus": zod.enum(['unsubmitted', 'pending', 'confirmed']),
+  "otsBitcoinHeight": zod.number().int().nullable(),
+  "baseTxHash": zod.string().nullable(),
+  "baseBlock": zod.number().int().nullable()
+}),
+  "proof": zod.array(zod.object({
+  "side": zod.enum(['left', 'right']),
+  "hash": zod.string()
+}))
+})
+
+
+/**
+ * @summary Anchored checkpoints, newest first
+ */
+export const listCheckpointsQueryLimitMax = 200;
+
+
+
+export const ListCheckpointsQueryParams = zod.object({
+  "limit": zod.coerce.number().int().min(1).max(listCheckpointsQueryLimitMax).optional()
+})
+
+export const ListCheckpointsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "fromSeq": zod.number().int(),
+  "toSeq": zod.number().int(),
+  "root": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "otsStatus": zod.enum(['unsubmitted', 'pending', 'confirmed']),
+  "otsBitcoinHeight": zod.number().int().nullable(),
+  "baseTxHash": zod.string().nullable(),
+  "baseBlock": zod.number().int().nullable()
+})
+export const ListCheckpointsResponse = zod.array(ListCheckpointsResponseItem)
+
+
+/**
+ * @summary Download the OpenTimestamps proof (.ots) for a checkpoint root
+ */
+
+
+
+export const GetCheckpointOtsParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetCheckpointOtsResponse = zod.unknown()
+
+
+/**
+ * @summary ARIA's capability manifest currently in effect
+ */
+export const GetAriaManifestResponse = zod.object({
+  "hash": zod.string(),
+  "ledgerSeq": zod.number().int(),
+  "publishedAt": zod.coerce.date(),
+  "effectiveAt": zod.coerce.date(),
+  "current": zod.boolean(),
+  "document": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * @summary Every manifest ARIA has published, including scheduled ones
+ */
+export const ListAriaManifestsResponseItem = zod.object({
+  "hash": zod.string(),
+  "ledgerSeq": zod.number().int(),
+  "publishedAt": zod.coerce.date(),
+  "effectiveAt": zod.coerce.date(),
+  "current": zod.boolean(),
+  "document": zod.record(zod.string(), zod.unknown())
+})
+export const ListAriaManifestsResponse = zod.array(ListAriaManifestsResponseItem)
 
 
 /**

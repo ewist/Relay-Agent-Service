@@ -18,7 +18,7 @@
  * base64url Ed25519 signature over the canonical JSON (sorted keys, no
  * whitespace) of the payload.
  *
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 export interface HealthStatus {
   status: string;
@@ -136,6 +136,8 @@ export interface SignedAct {
   /** @pattern ^[A-Za-z0-9_-]{86}$ */
   sig: string;
   subject?: SignedActSubject;
+  /** @maxLength 100000 */
+  document?: string;
 }
 
 export type LedgerEntryPayload = { [key: string]: unknown };
@@ -149,6 +151,61 @@ export interface LedgerEntry {
   sig: string;
   prev: string;
   hash: string;
+}
+
+export type ProofStepSide = typeof ProofStepSide[keyof typeof ProofStepSide];
+
+
+export const ProofStepSide = {
+  left: 'left',
+  right: 'right',
+} as const;
+
+export interface ProofStep {
+  side: ProofStepSide;
+  hash: string;
+}
+
+export type CheckpointOtsStatus = typeof CheckpointOtsStatus[keyof typeof CheckpointOtsStatus];
+
+
+export const CheckpointOtsStatus = {
+  unsubmitted: 'unsubmitted',
+  pending: 'pending',
+  confirmed: 'confirmed',
+} as const;
+
+export interface Checkpoint {
+  id: number;
+  fromSeq: number;
+  toSeq: number;
+  root: string;
+  createdAt: string;
+  otsStatus: CheckpointOtsStatus;
+  /** @nullable */
+  otsBitcoinHeight: number | null;
+  /** @nullable */
+  baseTxHash: string | null;
+  /** @nullable */
+  baseBlock: number | null;
+}
+
+export interface EntryProof {
+  seq: number;
+  entryHash: string;
+  checkpoint: Checkpoint;
+  proof: ProofStep[];
+}
+
+export type AriaManifestDocument = { [key: string]: unknown };
+
+export interface AriaManifest {
+  hash: string;
+  ledgerSeq: number;
+  publishedAt: string;
+  effectiveAt: string;
+  current: boolean;
+  document: AriaManifestDocument;
 }
 
 export interface AriaKey {
@@ -198,6 +255,14 @@ after?: number;
 /**
  * @minimum 1
  * @maximum 500
+ */
+limit?: number;
+};
+
+export type ListCheckpointsParams = {
+/**
+ * @minimum 1
+ * @maximum 200
  */
 limit?: number;
 };

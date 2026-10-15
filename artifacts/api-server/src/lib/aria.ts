@@ -1,4 +1,11 @@
-import { ariaKeysTable, db, ledgerTable, type AriaKey } from "@workspace/db";
+import {
+  ariaKeysTable,
+  ariaManifestsTable,
+  db,
+  ledgerTable,
+  type AriaKey,
+  type AriaManifest,
+} from "@workspace/db";
 import { and, desc, eq, isNull, lte } from "drizzle-orm";
 import { config } from "./config";
 import { ledgerHead } from "./ledger";
@@ -19,6 +26,23 @@ export async function currentAriaKey(
     .orderBy(desc(ariaKeysTable.effectiveAt))
     .limit(1);
   return key ?? null;
+}
+
+/** The manifest with the latest effectiveAt that has already arrived. */
+export async function currentManifest(
+  reader: Reader = db,
+  now = new Date(),
+): Promise<AriaManifest | null> {
+  const [manifest] = await reader
+    .select()
+    .from(ariaManifestsTable)
+    .where(lte(ariaManifestsTable.effectiveAt, now))
+    .orderBy(
+      desc(ariaManifestsTable.effectiveAt),
+      desc(ariaManifestsTable.ledgerSeq),
+    )
+    .limit(1);
+  return manifest ?? null;
 }
 
 export async function lastHeartbeatAt(

@@ -1,0 +1,3 @@
+# Private keys and the audit log never leave the machine ARIA runs on.
+data/
+manifest.json

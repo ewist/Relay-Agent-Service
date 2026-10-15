@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Relay — an agent-to-agent relay governed by the Relay Charter.
 
@@ -209,8 +209,11 @@ paths:
       summary: Submit a root- or ARIA-signed act
       description: |
         Root acts: aria.certify, aria.revoke.
-        ARIA acts: aria.rotate, aria.heartbeat, aria.bind, aria.inspect,
-        aria.enforce, aria.canary.
+        ARIA acts: aria.rotate, aria.heartbeat, aria.manifest (always allowed);
+        aria.bind, aria.inspect, aria.enforce, aria.canary (only if listed in
+        her capability manifest currently in effect).
+        For aria.manifest, `document` carries the manifest JSON and
+        `payload.manifestHash` must equal sha256hex(document).
         For aria.enforce, `payload.subject` must equal
         sha256hex("{agentId}:{salt}") and `subject` carries the opening, so the
         ledger never names the agent.
@@ -235,6 +238,104 @@ paths:
           $ref: "#/components/responses/Error"
         "409":
           $ref: "#/components/responses/Error"
+
+  /ledger/{seq}/proof:
+    get:
+      operationId: getEntryProof
+      tags: [ledger]
+      summary: Merkle inclusion proof of an entry in its anchored checkpoint
+      parameters:
+        - name: seq
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Inclusion proof
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryProof"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /ledger/checkpoints:
+    get:
+      operationId: listCheckpoints
+      tags: [ledger]
+      summary: Anchored checkpoints, newest first
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: Checkpoints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Checkpoint"
+
+  /ledger/checkpoints/{id}/ots:
+    get:
+      operationId: getCheckpointOts
+      tags: [ledger]
+      summary: Download the OpenTimestamps proof (.ots) for a checkpoint root
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: A detached OpenTimestamps proof over the checkpoint root
+          content:
+            application/vnd.opentimestamps.v1:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /aria/manifest:
+    get:
+      operationId: getAriaManifest
+      tags: [aria]
+      summary: ARIA's capability manifest currently in effect
+      responses:
+        "200":
+          description: Current manifest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AriaManifest"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /aria/manifests:
+    get:
+      operationId: listAriaManifests
+      tags: [aria]
+      summary: Every manifest ARIA has published, including scheduled ones
+      responses:
+        "200":
+          description: Manifests, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AriaManifest"
 
   /aria/keys:
     get:
@@ -428,6 +529,9 @@ components:
               type: string
               maxLength: 128
           required: [agentId, salt]
+        document:
+          type: string
+          maxLength: 100000
       required: [payload, sig]
 
     LedgerEntry:
@@ -452,6 +556,76 @@ components:
         hash:
           type: string
       required: [seq, at, kind, payload, signer, sig, prev, hash]
+
+    ProofStep:
+      type: object
+      properties:
+        side:
+          type: string
+          enum: [left, right]
+        hash:
+          type: string
+      required: [side, hash]
+
+    Checkpoint:
+      type: object
+      properties:
+        id:
+          type: integer
+        fromSeq:
+          type: integer
+        toSeq:
+          type: integer
+        root:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        otsStatus:
+          type: string
+          enum: [unsubmitted, pending, confirmed]
+        otsBitcoinHeight:
+          type: [integer, "null"]
+        baseTxHash:
+          type: [string, "null"]
+        baseBlock:
+          type: [integer, "null"]
+      required: [id, fromSeq, toSeq, root, createdAt, otsStatus, otsBitcoinHeight, baseTxHash, baseBlock]
+
+    EntryProof:
+      type: object
+      properties:
+        seq:
+          type: integer
+        entryHash:
+          type: string
+        checkpoint:
+          $ref: "#/components/schemas/Checkpoint"
+        proof:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProofStep"
+      required: [seq, entryHash, checkpoint, proof]
+
+    AriaManifest:
+      type: object
+      properties:
+        hash:
+          type: string
+        ledgerSeq:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+        effectiveAt:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+        document:
+          type: object
+          additionalProperties: true
+      required: [hash, ledgerSeq, publishedAt, effectiveAt, current, document]
 
     AriaKey:
       type: object

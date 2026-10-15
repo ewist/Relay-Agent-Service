@@ -3,7 +3,6 @@
 import {
   createCipheriv,
   createDecipheriv,
-  createHash,
   createPrivateKey,
   createPublicKey,
   diffieHellman,
@@ -14,22 +13,12 @@ import {
   verify,
   type KeyObject,
 } from "node:crypto";
+import { canonicalJson, sha256hex } from "./canonical";
+import { verifyMerkleProof, type ProofStep } from "./merkle";
 
 const b64 = (buf: Buffer | Uint8Array) =>
   Buffer.from(buf).toString("base64url");
 const unb64 = (s: string) => Buffer.from(s, "base64url");
-const sha256hex = (data: string | Buffer) =>
-  createHash("sha256").update(data).digest("hex");
-
-export function canonicalJson(value: unknown): string {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter(([, v]) => v !== undefined)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
-}
-
 // ---------- keys ----------
 
 export interface SigningKeyPair {
@@ -42,10 +31,12 @@ export function generateSigningKey(): SigningKeyPair {
   return { publicKey: publicKey.export({ format: "jwk" }).x!, privateKey };
 }
 
-export function generateEncryptionKey(): {
-  publicKey: string;
+export interface EncryptionKeyPair {
+  publicKey: string; // base64url raw
   privateKey: KeyObject;
-} {
+}
+
+export function generateEncryptionKey(): EncryptionKeyPair {
   const { publicKey, privateKey } = generateKeyPairSync("x25519");
   return { publicKey: publicKey.export({ format: "jwk" }).x!, privateKey };
 }
@@ -62,6 +53,26 @@ const ED25519_PKCS8_PREFIX = Buffer.from(
 
 export function importSigningKey(seed: string): SigningKeyPair {
   const der = Buffer.concat([ED25519_PKCS8_PREFIX, unb64(seed)]);
+  const privateKey = createPrivateKey({
+    key: der,
+    format: "der",
+    type: "pkcs8",
+  });
+  const publicKey = createPublicKey(privateKey).export({ format: "jwk" }).x!;
+  return { publicKey, privateKey };
+}
+
+const X25519_PKCS8_PREFIX = Buffer.from(
+  "302e020100300506032b656e04220420",
+  "hex",
+);
+
+export function exportEncryptionKey(key: EncryptionKeyPair): string {
+  return key.privateKey.export({ format: "jwk" }).d!;
+}
+
+export function importEncryptionKey(seed: string): EncryptionKeyPair {
+  const der = Buffer.concat([X25519_PKCS8_PREFIX, unb64(seed)]);
   const privateKey = createPrivateKey({
     key: der,
     format: "der",
@@ -217,8 +228,20 @@ export class RelayAgent {
   constructor(
     readonly baseUrl: string,
     readonly signing: SigningKeyPair = generateSigningKey(),
-    readonly encryption = generateEncryptionKey(),
+    readonly encryption: EncryptionKeyPair = generateEncryptionKey(),
   ) {}
+
+  /** Restores a previously registered agent from stored keys. */
+  static restore(
+    baseUrl: string,
+    id: string,
+    signing: SigningKeyPair,
+    encryption: EncryptionKeyPair,
+  ) {
+    const agent = new RelayAgent(baseUrl, signing, encryption);
+    agent.id = id;
+    return agent;
+  }
 
   static async register(
     baseUrl: string,
@@ -320,16 +343,26 @@ export class RelayAgent {
 
 // ---------- signed acts (root / ARIA) ----------
 
+export interface SignedAct {
+  payload: Record<string, unknown>;
+  sig: string;
+  subject?: { agentId: string; salt: string };
+  document?: string;
+}
+
 export function makeAct(
   key: SigningKeyPair,
   payload: Record<string, unknown>,
-  subject?: { agentId: string; salt: string },
-) {
+  extras: {
+    subject?: { agentId: string; salt: string };
+    document?: string;
+  } = {},
+): SignedAct {
   const full = { at: new Date().toISOString(), ...payload };
   return {
     payload: full,
     sig: signB64(key.privateKey, canonicalJson(full)),
-    subject,
+    ...extras,
   };
 }
 
@@ -342,7 +375,7 @@ export function subjectFor(agentId: string) {
   };
 }
 
-export function submitAct(baseUrl: string, act: ReturnType<typeof makeAct>) {
+export function submitAct(baseUrl: string, act: SignedAct) {
   return request<LedgerEntry>(baseUrl, "POST", "/api/ledger", { body: act });
 }
 
@@ -412,6 +445,37 @@ export async function verifyLedger(
   return { ok: problems.length === 0, entries: count, problems };
 }
 
+// ---------- checkpoints ----------
+
+export interface EntryProof {
+  seq: number;
+  entryHash: string;
+  checkpoint: {
+    id: number;
+    fromSeq: number;
+    toSeq: number;
+    root: string;
+    otsStatus: string;
+  };
+  proof: ProofStep[];
+}
+
+/**
+ * Proves a ledger entry is inside an anchored checkpoint. The checkpoint root
+ * is what gets timestamped on Bitcoin (and later Base).
+ */
+export async function verifyEntryInclusion(
+  baseUrl: string,
+  seq: number,
+): Promise<boolean> {
+  const p = await request<EntryProof>(
+    baseUrl,
+    "GET",
+    `/api/ledger/${seq}/proof`,
+  );
+  return verifyMerkleProof(p.entryHash, p.proof, p.checkpoint.root);
+}
+
 // ---------- plumbing ----------
 
 function leadingZeroBits(hex: string): number {
@@ -424,7 +488,7 @@ function leadingZeroBits(hex: string): number {
   return bits;
 }
 
-async function request<T>(
+export async function request<T>(
   baseUrl: string,
   method: string,
   path: string,

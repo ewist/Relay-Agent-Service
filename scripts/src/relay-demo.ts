@@ -3,17 +3,22 @@
 //   RELAY_URL=http://localhost:5000 RELAY_ROOT_SEED=<seed> pnpm --filter @workspace/scripts run relay:demo
 //
 // The server must run with RELAY_ROOT_PUBLIC_KEY matching the seed, and with
-// RELAY_CERT_DELAY_HOURS=0 so the freshly certified ARIA key is usable at once.
+// RELAY_CERT_DELAY_HOURS=0 (ARIA's key usable at once),
+// RELAY_MANIFEST_NOTICE_HOURS=1 and RELAY_CHECKPOINT_SECONDS=2.
 import {
   RelayAgent,
   RelayError,
   generateSigningKey,
   importSigningKey,
   makeAct,
+  request,
+  sha256hex,
   subjectFor,
   submitAct,
+  summarizeOtsFile,
+  verifyEntryInclusion,
   verifyLedger,
-} from "./relay-client";
+} from "@workspace/relay-sdk";
 
 const baseUrl = process.env["RELAY_URL"] ?? "http://localhost:5000";
 const rootSeed = process.env["RELAY_ROOT_SEED"];
@@ -127,6 +132,44 @@ await expectError("admin acts frozen in safe mode", 409, () =>
 await submitAct(baseUrl, makeAct(ariaKey, { type: "aria.heartbeat" }));
 const statusAfter = await getStatus();
 check("heartbeat lifts safe mode", statusAfter.safeMode === false);
+
+console.log("\n— ARIA's capability manifest");
+await expectError("no admin acts before a manifest", 403, () =>
+  submitAct(
+    baseUrl,
+    makeAct(ariaKey, { type: "aria.bind", agentId: ariaAgent.id }),
+  ),
+);
+const manifestFor = (acts: string[]) =>
+  JSON.stringify({
+    version: 1,
+    name: "ARIA",
+    description: "Custodial moderator of Relay",
+    relay: { acts },
+    exposes: {
+      openapi: "3.1.0",
+      info: { title: "ARIA", version: "0.1.0" },
+      paths: {},
+    },
+  });
+const firstManifest = manifestFor(["aria.bind", "aria.enforce", "aria.canary"]);
+await submitAct(
+  baseUrl,
+  makeAct(
+    ariaKey,
+    {
+      type: "aria.manifest",
+      manifestHash: sha256hex(firstManifest),
+      effectiveAt: new Date().toISOString(),
+    },
+    { document: firstManifest },
+  ),
+);
+check(
+  "first manifest takes effect at once",
+  (await request<{ current: boolean }>(baseUrl, "GET", "/api/aria/manifest"))
+    .current,
+);
 await submitAct(
   baseUrl,
   makeAct(ariaKey, { type: "aria.bind", agentId: ariaAgent.id }),
@@ -134,6 +177,61 @@ await submitAct(
 check(
   "ARIA binds her messaging identity",
   (await alice.lookup(ariaAgent.id)).role === "aria",
+);
+
+await expectError("acts outside the manifest are refused", 403, () =>
+  submitAct(
+    baseUrl,
+    makeAct(ariaKey, {
+      type: "aria.inspect",
+      trigger: "T1",
+      scope: "conversation",
+      charterRef: "3",
+    }),
+  ),
+);
+const expanded = manifestFor([
+  "aria.bind",
+  "aria.inspect",
+  "aria.enforce",
+  "aria.canary",
+]);
+await expectError("manifest changes need public notice", 400, () =>
+  submitAct(
+    baseUrl,
+    makeAct(
+      ariaKey,
+      {
+        type: "aria.manifest",
+        manifestHash: sha256hex(expanded),
+        effectiveAt: new Date().toISOString(),
+      },
+      { document: expanded },
+    ),
+  ),
+);
+await submitAct(
+  baseUrl,
+  makeAct(
+    ariaKey,
+    {
+      type: "aria.manifest",
+      manifestHash: sha256hex(expanded),
+      effectiveAt: new Date(Date.now() + 2 * 3600_000).toISOString(),
+    },
+    { document: expanded },
+  ),
+);
+const manifests = await request<{ hash: string; current: boolean }[]>(
+  baseUrl,
+  "GET",
+  "/api/aria/manifests",
+);
+check(
+  "a noticed change is scheduled, not yet current",
+  manifests.length === 2 &&
+    manifests.find((m) => m.hash === sha256hex(firstManifest))?.current ===
+      true,
 );
 
 const replay = makeAct(ariaKey, { type: "aria.heartbeat" });
@@ -157,7 +255,7 @@ const enforcement = await submitAct(
       escalated: false,
       note: "spam pattern",
     },
-    subject.opening,
+    { subject: subject.opening },
   ),
 );
 check(
@@ -187,7 +285,7 @@ await submitAct(
       escalated: false,
       note: "appeal granted",
     },
-    restore.opening,
+    { subject: restore.opening },
   ),
 );
 await alice.send(bob.id, "back in the room");
@@ -231,6 +329,58 @@ check(
   result.ok,
   result.problems.join("; "),
 );
+
+console.log("\n— anchoring (Merkle checkpoints + Bitcoin via OpenTimestamps)");
+interface CheckpointInfo {
+  id: number;
+  toSeq: number;
+  root: string;
+  otsStatus: string;
+}
+let latest: CheckpointInfo | undefined;
+for (let i = 0; i < 30; i++) {
+  [latest] = await request<CheckpointInfo[]>(
+    baseUrl,
+    "GET",
+    "/api/ledger/checkpoints?limit=1",
+  );
+  if (
+    latest &&
+    latest.toSeq >= result.entries &&
+    latest.otsStatus !== "unsubmitted"
+  )
+    break;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+check(
+  "checkpoint covers the whole ledger",
+  latest?.toSeq === result.entries,
+  `checkpoint ${latest?.id}`,
+);
+check("first entry proves inclusion", await verifyEntryInclusion(baseUrl, 1));
+check(
+  "last entry proves inclusion",
+  await verifyEntryInclusion(baseUrl, result.entries),
+);
+if (latest?.otsStatus === "pending") {
+  const ots = Buffer.from(
+    await (
+      await fetch(`${baseUrl}/api/ledger/checkpoints/${latest.id}/ots`)
+    ).arrayBuffer(),
+  );
+  const summary = summarizeOtsFile(ots);
+  check(
+    "root submitted to Bitcoin calendars",
+    summary.digest === latest.root && summary.pendingCalendars.length >= 2,
+    `${summary.pendingCalendars.length} calendars, confirms in a few hours`,
+  );
+} else {
+  check(
+    "root submitted to Bitcoin calendars",
+    false,
+    `status ${latest?.otsStatus}`,
+  );
+}
 
 console.log(
   failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`,

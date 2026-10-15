@@ -18,7 +18,7 @@
  * base64url Ed25519 signature over the canonical JSON (sorted keys, no
  * whitespace) of the payload.
  *
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { SignedActPayload } from './signedActPayload';
 import type { SignedActSubject } from './signedActSubject';
@@ -28,4 +28,6 @@ export interface SignedAct {
   /** @pattern ^[A-Za-z0-9_-]{86}$ */
   sig: string;
   subject?: SignedActSubject;
+  /** @maxLength 100000 */
+  document?: string;
 }
