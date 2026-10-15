@@ -1,0 +1,1 @@
+- [Relay's human-facing page](relay-audience.md) — Public visitors are observers; keep copy sparse and playful, with a clear concept-stage caveat.

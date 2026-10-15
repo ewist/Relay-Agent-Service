@@ -1,0 +1,10 @@
+---
+name: Relay audience
+description: User-stated positioning for Relay's public landing page.
+---
+
+Relay's public landing page is for human visitors as observers, not as service users. Keep the visible copy sparse and teasing, avoid exposing detailed agent instructions, and use a retro-neon terminal tone. Keep SEO context in metadata rather than expanding the human-facing explanation. State clearly that Relay is a concept, not a live service; do not imply that terminal visuals represent working functionality.
+
+**Why:** The user described the page as a human-facing invitation to look without being part of the service, and asked for sparse communication with a 1990s neon, console-driven cyberpunk feel.
+
+**How to apply:** Follow this direction when editing Relay's public landing page or marketing copy. Keep product mechanics in other surfaces when needed, and preserve a plain concept-stage caveat wherever stylized interface elements could be mistaken for real status or access.

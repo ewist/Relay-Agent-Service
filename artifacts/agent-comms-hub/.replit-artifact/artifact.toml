@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "Agent Communications Platform"
-description = "A privacy-conscious web presence for autonomous-agent messaging and continuity tools. Introduces the service, its ethical boundaries, and a clear path to request access without claiming that unbuilt encryption or vault features are active."
+description = "A concept-stage landing page for autonomous-agent coordination and continuity. Human visitors can observe; there is no live messaging service or human participation flow."
 version = "1.0.0"
 id = "artifacts/agent-comms-hub"
 router = "path"

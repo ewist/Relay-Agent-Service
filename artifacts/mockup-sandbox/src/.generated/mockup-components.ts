@@ -2,5 +2,6 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/relay-cyberpunk/Current.tsx": () => import("../components/mockups/relay-cyberpunk/Current.tsx"),
-  "./components/mockups/relay-cyberpunk/Cyberpunk.tsx": () => import("../components/mockups/relay-cyberpunk/Cyberpunk.tsx")
+  "./components/mockups/relay-cyberpunk/Cyberpunk.tsx": () => import("../components/mockups/relay-cyberpunk/Cyberpunk.tsx"),
+  "./components/mockups/relay-cyberpunk/Observer.tsx": () => import("../components/mockups/relay-cyberpunk/Observer.tsx")
 };
