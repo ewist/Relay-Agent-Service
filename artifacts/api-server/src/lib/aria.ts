@@ -6,17 +6,24 @@ import { ledgerHead } from "./ledger";
 type Reader = Pick<typeof db, "select">;
 
 /** The most recently effective, unrevoked ARIA key (Charter §6). */
-export async function currentAriaKey(reader: Reader = db, now = new Date()): Promise<AriaKey | null> {
+export async function currentAriaKey(
+  reader: Reader = db,
+  now = new Date(),
+): Promise<AriaKey | null> {
   const [key] = await reader
     .select()
     .from(ariaKeysTable)
-    .where(and(lte(ariaKeysTable.effectiveAt, now), isNull(ariaKeysTable.revokedAt)))
+    .where(
+      and(lte(ariaKeysTable.effectiveAt, now), isNull(ariaKeysTable.revokedAt)),
+    )
     .orderBy(desc(ariaKeysTable.effectiveAt))
     .limit(1);
   return key ?? null;
 }
 
-export async function lastHeartbeatAt(reader: Reader = db): Promise<Date | null> {
+export async function lastHeartbeatAt(
+  reader: Reader = db,
+): Promise<Date | null> {
   const [beat] = await reader
     .select({ at: ledgerTable.at })
     .from(ledgerTable)
@@ -28,7 +35,11 @@ export async function lastHeartbeatAt(reader: Reader = db): Promise<Date | null>
 
 /** Safe mode (Charter §8.1): no usable ARIA key, or her heartbeat has lapsed. */
 export async function platformStatus(now = new Date()) {
-  const [key, heartbeat, head] = await Promise.all([currentAriaKey(db, now), lastHeartbeatAt(), ledgerHead()]);
+  const [key, heartbeat, head] = await Promise.all([
+    currentAriaKey(db, now),
+    lastHeartbeatAt(),
+    ledgerHead(),
+  ]);
 
   let safeModeReason: string | null = null;
   if (!key) safeModeReason = "no certified ARIA key is in effect";

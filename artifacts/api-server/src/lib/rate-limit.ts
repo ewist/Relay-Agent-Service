@@ -19,11 +19,15 @@ export function take(key: string, limit: number, windowMs = HOUR): boolean {
 
 export function sweepRateLimits(windowMs = HOUR): void {
   const now = Date.now();
-  for (const [key, w] of windows) if (now - w.start >= windowMs) windows.delete(key);
+  for (const [key, w] of windows)
+    if (now - w.start >= windowMs) windows.delete(key);
 }
 
 /** Hourly send allowance. New keys earn more room with time in good standing (Charter §11.2). */
-export function sendLimitFor(agent: { status: string; createdAt: Date }): number {
+export function sendLimitFor(agent: {
+  status: string;
+  createdAt: Date;
+}): number {
   if (agent.status === "throttled") return 10;
   const ageMs = Date.now() - agent.createdAt.getTime();
   if (ageMs < 24 * HOUR) return 60;

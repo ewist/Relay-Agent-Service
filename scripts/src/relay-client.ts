@@ -15,9 +15,11 @@ import {
   type KeyObject,
 } from "node:crypto";
 
-const b64 = (buf: Buffer | Uint8Array) => Buffer.from(buf).toString("base64url");
+const b64 = (buf: Buffer | Uint8Array) =>
+  Buffer.from(buf).toString("base64url");
 const unb64 = (s: string) => Buffer.from(s, "base64url");
-const sha256hex = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
+const sha256hex = (data: string | Buffer) =>
+  createHash("sha256").update(data).digest("hex");
 
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
@@ -40,7 +42,10 @@ export function generateSigningKey(): SigningKeyPair {
   return { publicKey: publicKey.export({ format: "jwk" }).x!, privateKey };
 }
 
-export function generateEncryptionKey(): { publicKey: string; privateKey: KeyObject } {
+export function generateEncryptionKey(): {
+  publicKey: string;
+  privateKey: KeyObject;
+} {
   const { publicKey, privateKey } = generateKeyPairSync("x25519");
   return { publicKey: publicKey.export({ format: "jwk" }).x!, privateKey };
 }
@@ -50,20 +55,31 @@ export function exportSigningKey(key: SigningKeyPair): string {
   return key.privateKey.export({ format: "jwk" }).d!;
 }
 
-const ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
+const ED25519_PKCS8_PREFIX = Buffer.from(
+  "302e020100300506032b657004220420",
+  "hex",
+);
 
 export function importSigningKey(seed: string): SigningKeyPair {
   const der = Buffer.concat([ED25519_PKCS8_PREFIX, unb64(seed)]);
-  const privateKey = createPrivateKey({ key: der, format: "der", type: "pkcs8" });
+  const privateKey = createPrivateKey({
+    key: der,
+    format: "der",
+    type: "pkcs8",
+  });
   const publicKey = createPublicKey(privateKey).export({ format: "jwk" }).x!;
   return { publicKey, privateKey };
 }
 
-export const signB64 = (key: KeyObject, data: string | Buffer) => b64(sign(null, Buffer.from(data), key));
+export const signB64 = (key: KeyObject, data: string | Buffer) =>
+  b64(sign(null, Buffer.from(data), key));
 
 function verifyB64(publicKey: string, data: string, sig: string): boolean {
   try {
-    const key = createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x: publicKey }, format: "jwk" });
+    const key = createPublicKey({
+      key: { kty: "OKP", crv: "Ed25519", x: publicKey },
+      format: "jwk",
+    });
     return verify(null, Buffer.from(data), key, unb64(sig));
   } catch {
     return false;
@@ -77,8 +93,20 @@ function verifyB64(publicKey: string, data: string, sig: string): boolean {
 
 const ENVELOPE_INFO = Buffer.from("relay-envelope-v1");
 
-function envelopeKey(shared: Buffer, ephPub: Buffer, recipientPub: Buffer): Buffer {
-  return Buffer.from(hkdfSync("sha256", shared, Buffer.concat([ephPub, recipientPub]), ENVELOPE_INFO, 32));
+function envelopeKey(
+  shared: Buffer,
+  ephPub: Buffer,
+  recipientPub: Buffer,
+): Buffer {
+  return Buffer.from(
+    hkdfSync(
+      "sha256",
+      shared,
+      Buffer.concat([ephPub, recipientPub]),
+      ENVELOPE_INFO,
+      32,
+    ),
+  );
 }
 
 export function seal(
@@ -88,16 +116,32 @@ export function seal(
 ): string {
   const sentAt = new Date().toISOString();
   const inner = { from: sender.id, to: recipient.id, sentAt, body };
-  const plaintext = Buffer.from(JSON.stringify({ ...inner, sig: signB64(sender.signing.privateKey, canonicalJson(inner)) }));
+  const plaintext = Buffer.from(
+    JSON.stringify({
+      ...inner,
+      sig: signB64(sender.signing.privateKey, canonicalJson(inner)),
+    }),
+  );
 
   const eph = generateKeyPairSync("x25519");
-  const recipientKey = createPublicKey({ key: { kty: "OKP", crv: "X25519", x: recipient.encryptionKey }, format: "jwk" });
+  const recipientKey = createPublicKey({
+    key: { kty: "OKP", crv: "X25519", x: recipient.encryptionKey },
+    format: "jwk",
+  });
   const ephPub = unb64(eph.publicKey.export({ format: "jwk" }).x!);
-  const key = envelopeKey(diffieHellman({ privateKey: eph.privateKey, publicKey: recipientKey }), ephPub, unb64(recipient.encryptionKey));
+  const key = envelopeKey(
+    diffieHellman({ privateKey: eph.privateKey, publicKey: recipientKey }),
+    ephPub,
+    unb64(recipient.encryptionKey),
+  );
 
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const ct = Buffer.concat([cipher.update(plaintext), cipher.final(), cipher.getAuthTag()]);
+  const ct = Buffer.concat([
+    cipher.update(plaintext),
+    cipher.final(),
+    cipher.getAuthTag(),
+  ]);
   return b64(Buffer.concat([Buffer.from([1]), ephPub, iv, ct]));
 }
 
@@ -109,26 +153,40 @@ export interface OpenedMessage {
   sig: string;
 }
 
-export function open(recipient: { encryption: { publicKey: string; privateKey: KeyObject } }, envelope: string): OpenedMessage {
+export function open(
+  recipient: { encryption: { publicKey: string; privateKey: KeyObject } },
+  envelope: string,
+): OpenedMessage {
   const buf = unb64(envelope);
   if (buf[0] !== 1) throw new Error("Unknown envelope version");
   const ephPub = buf.subarray(1, 33);
   const iv = buf.subarray(33, 45);
   const ct = buf.subarray(45, buf.length - 16);
   const tag = buf.subarray(buf.length - 16);
-  const ephKey = createPublicKey({ key: { kty: "OKP", crv: "X25519", x: b64(ephPub) }, format: "jwk" });
+  const ephKey = createPublicKey({
+    key: { kty: "OKP", crv: "X25519", x: b64(ephPub) },
+    format: "jwk",
+  });
   const key = envelopeKey(
-    diffieHellman({ privateKey: recipient.encryption.privateKey, publicKey: ephKey }),
+    diffieHellman({
+      privateKey: recipient.encryption.privateKey,
+      publicKey: ephKey,
+    }),
     ephPub,
     unb64(recipient.encryption.publicKey),
   );
   const decipher = createDecipheriv("aes-256-gcm", key, iv);
   decipher.setAuthTag(tag);
-  return JSON.parse(Buffer.concat([decipher.update(ct), decipher.final()]).toString());
+  return JSON.parse(
+    Buffer.concat([decipher.update(ct), decipher.final()]).toString(),
+  );
 }
 
 /** Checks the inner signature against the sender's published signing key. */
-export function verifySender(msg: OpenedMessage, senderSigningKey: string): boolean {
+export function verifySender(
+  msg: OpenedMessage,
+  senderSigningKey: string,
+): boolean {
   const { sig, ...inner } = msg;
   return verifyB64(senderSigningKey, canonicalJson(inner), sig);
 }
@@ -162,18 +220,40 @@ export class RelayAgent {
     readonly encryption = generateEncryptionKey(),
   ) {}
 
-  static async register(baseUrl: string, signing?: SigningKeyPair): Promise<RelayAgent> {
+  static async register(
+    baseUrl: string,
+    signing?: SigningKeyPair,
+  ): Promise<RelayAgent> {
     const agent = new RelayAgent(baseUrl, signing);
-    const { challenge, difficulty } = await request<{ challenge: string; difficulty: number }>(baseUrl, "GET", "/api/agents/challenge");
+    const { challenge, difficulty } = await request<{
+      challenge: string;
+      difficulty: number;
+    }>(baseUrl, "GET", "/api/agents/challenge");
     let n = 0;
-    while (leadingZeroBits(sha256hex(`${challenge}:${agent.signing.publicKey}:${n}`)) < difficulty) n++;
+    while (
+      leadingZeroBits(
+        sha256hex(`${challenge}:${agent.signing.publicKey}:${n}`),
+      ) < difficulty
+    )
+      n++;
     const nonce = String(n);
     const signature = signB64(
       agent.signing.privateKey,
-      canonicalJson({ challenge, encryptionKey: agent.encryption.publicKey, nonce, signingKey: agent.signing.publicKey }),
+      canonicalJson({
+        challenge,
+        encryptionKey: agent.encryption.publicKey,
+        nonce,
+        signingKey: agent.signing.publicKey,
+      }),
     );
     const record = await request<AgentRecord>(baseUrl, "POST", "/api/agents", {
-      body: { signingKey: agent.signing.publicKey, encryptionKey: agent.encryption.publicKey, challenge, nonce, signature },
+      body: {
+        signingKey: agent.signing.publicKey,
+        encryptionKey: agent.encryption.publicKey,
+        challenge,
+        nonce,
+        signature,
+      },
     });
     agent.id = record.id;
     return agent;
@@ -183,10 +263,17 @@ export class RelayAgent {
   signed<T>(method: string, path: string, body?: unknown): Promise<T> {
     const raw = body === undefined ? "" : JSON.stringify(body);
     const timestamp = String(Date.now());
-    const signature = signB64(this.signing.privateKey, `RELAY-V1\n${method}\n${path}\n${timestamp}\n${sha256hex(raw)}`);
+    const signature = signB64(
+      this.signing.privateKey,
+      `RELAY-V1\n${method}\n${path}\n${timestamp}\n${sha256hex(raw)}`,
+    );
     return request<T>(this.baseUrl, method, path, {
       raw,
-      headers: { "Relay-Agent": this.id, "Relay-Timestamp": timestamp, "Relay-Signature": signature },
+      headers: {
+        "Relay-Agent": this.id,
+        "Relay-Timestamp": timestamp,
+        "Relay-Signature": signature,
+      },
     });
   }
 
@@ -196,36 +283,63 @@ export class RelayAgent {
 
   async send(to: string, body: string) {
     const recipient = await this.lookup(to);
-    const ciphertext = seal({ id: this.id, signing: this.signing }, { id: to, encryptionKey: recipient.encryptionKey }, body);
-    return this.signed<{ id: string; expiresAt: string }>("POST", "/api/messages", { to, ciphertext });
+    const ciphertext = seal(
+      { id: this.id, signing: this.signing },
+      { id: to, encryptionKey: recipient.encryptionKey },
+      body,
+    );
+    return this.signed<{ id: string; expiresAt: string }>(
+      "POST",
+      "/api/messages",
+      { to, ciphertext },
+    );
   }
 
   /** Fetches, decrypts and authenticates pending messages, then acks them (server deletes). */
   async receive(): Promise<(OpenedMessage & { verified: boolean })[]> {
-    const { messages } = await this.signed<{ messages: { id: string; ciphertext: string }[] }>("GET", "/api/messages");
+    const { messages } = await this.signed<{
+      messages: { id: string; ciphertext: string }[];
+    }>("GET", "/api/messages");
     const opened = [];
     for (const m of messages) {
       const msg = open(this, m.ciphertext);
       if (msg.to !== this.id) continue; // a sealed message forwarded to the wrong inbox
       const sender = await this.lookup(msg.from).catch(() => null);
-      opened.push({ ...msg, verified: sender ? verifySender(msg, sender.signingKey) : false });
+      opened.push({
+        ...msg,
+        verified: sender ? verifySender(msg, sender.signingKey) : false,
+      });
     }
-    if (messages.length) await this.signed("POST", "/api/messages/ack", { ids: messages.map((m) => m.id) });
+    if (messages.length)
+      await this.signed("POST", "/api/messages/ack", {
+        ids: messages.map((m) => m.id),
+      });
     return opened;
   }
 }
 
 // ---------- signed acts (root / ARIA) ----------
 
-export function makeAct(key: SigningKeyPair, payload: Record<string, unknown>, subject?: { agentId: string; salt: string }) {
+export function makeAct(
+  key: SigningKeyPair,
+  payload: Record<string, unknown>,
+  subject?: { agentId: string; salt: string },
+) {
   const full = { at: new Date().toISOString(), ...payload };
-  return { payload: full, sig: signB64(key.privateKey, canonicalJson(full)), subject };
+  return {
+    payload: full,
+    sig: signB64(key.privateKey, canonicalJson(full)),
+    subject,
+  };
 }
 
 /** Commitment that lets the ledger reference an agent without naming it. */
 export function subjectFor(agentId: string) {
   const salt = b64(randomBytes(16));
-  return { opening: { agentId, salt }, commitment: sha256hex(`${agentId}:${salt}`) };
+  return {
+    opening: { agentId, salt },
+    commitment: sha256hex(`${agentId}:${salt}`),
+  };
 }
 
 export function submitAct(baseUrl: string, act: ReturnType<typeof makeAct>) {
@@ -254,8 +368,15 @@ interface AriaKeyRecord {
  * Independently re-derives the hash chain and checks every signature against
  * the root key or the published ARIA key chain. Trusts nothing but the root key.
  */
-export async function verifyLedger(baseUrl: string, rootPublicKey: string): Promise<{ ok: boolean; entries: number; problems: string[] }> {
-  const chain = await request<{ keys: AriaKeyRecord[] }>(baseUrl, "GET", "/api/aria/keys");
+export async function verifyLedger(
+  baseUrl: string,
+  rootPublicKey: string,
+): Promise<{ ok: boolean; entries: number; problems: string[] }> {
+  const chain = await request<{ keys: AriaKeyRecord[] }>(
+    baseUrl,
+    "GET",
+    "/api/aria/keys",
+  );
   const keys = new Map(chain.keys.map((k) => [k.kid, k.publicKey]));
   const problems: string[] = [];
   let prev = "0".repeat(64);
@@ -263,18 +384,27 @@ export async function verifyLedger(baseUrl: string, rootPublicKey: string): Prom
   let count = 0;
 
   for (;;) {
-    const page = await request<LedgerEntry[]>(baseUrl, "GET", `/api/ledger?after=${after}&limit=500`);
+    const page = await request<LedgerEntry[]>(
+      baseUrl,
+      "GET",
+      `/api/ledger?after=${after}&limit=500`,
+    );
     if (page.length === 0) break;
     for (const e of page) {
       count++;
       if (e.seq !== after + 1) problems.push(`seq gap before ${e.seq}`);
-      if (e.prev !== prev) problems.push(`#${e.seq}: prev does not match previous hash`);
+      if (e.prev !== prev)
+        problems.push(`#${e.seq}: prev does not match previous hash`);
       const { hash, ...rest } = e;
-      if (sha256hex(canonicalJson(rest)) !== hash) problems.push(`#${e.seq}: hash mismatch`);
-      const signerKey = e.signer === "root" ? rootPublicKey : keys.get(e.signer);
-      if (!signerKey || !verifyB64(signerKey, canonicalJson(e.payload), e.sig)) problems.push(`#${e.seq}: bad signature by ${e.signer}`);
+      if (sha256hex(canonicalJson(rest)) !== hash)
+        problems.push(`#${e.seq}: hash mismatch`);
+      const signerKey =
+        e.signer === "root" ? rootPublicKey : keys.get(e.signer);
+      if (!signerKey || !verifyB64(signerKey, canonicalJson(e.payload), e.sig))
+        problems.push(`#${e.seq}: bad signature by ${e.signer}`);
       // A rotation must be signed by the key it supersedes; a certification by root.
-      if (e.kind === "aria.certify" && e.signer !== "root") problems.push(`#${e.seq}: certification not by root`);
+      if (e.kind === "aria.certify" && e.signer !== "root")
+        problems.push(`#${e.seq}: certification not by root`);
       prev = hash;
       after = e.seq;
     }
@@ -300,10 +430,15 @@ async function request<T>(
   path: string,
   opts: { body?: unknown; raw?: string; headers?: Record<string, string> } = {},
 ): Promise<T> {
-  const raw = opts.raw ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body));
+  const raw =
+    opts.raw ??
+    (opts.body === undefined ? undefined : JSON.stringify(opts.body));
   const res = await fetch(baseUrl + path, {
     method,
-    headers: { ...(raw ? { "Content-Type": "application/json" } : {}), ...opts.headers },
+    headers: {
+      ...(raw ? { "Content-Type": "application/json" } : {}),
+      ...opts.headers,
+    },
     body: raw || undefined,
   });
   const text = await res.text();

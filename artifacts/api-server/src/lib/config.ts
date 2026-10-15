@@ -16,7 +16,9 @@ const HOUR = 60 * 60 * 1000;
 function serverSecret(): Buffer {
   const raw = process.env["RELAY_SERVER_SECRET"];
   if (raw) return Buffer.from(raw);
-  logger.warn("RELAY_SERVER_SECRET not set; using an ephemeral secret (challenges reset on restart)");
+  logger.warn(
+    "RELAY_SERVER_SECRET not set; using an ephemeral secret (challenges reset on restart)",
+  );
   return randomBytes(32);
 }
 

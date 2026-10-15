@@ -5,13 +5,17 @@ export const agentsTable = pgTable("agents", {
   id: text("id").primaryKey(),
   signingKey: text("signing_key").notNull().unique(),
   encryptionKey: text("encryption_key").notNull(),
-  role: text("role", { enum: ["agent", "aria"] }).notNull().default("agent"),
+  role: text("role", { enum: ["agent", "aria"] })
+    .notNull()
+    .default("agent"),
   status: text("status", {
     enum: ["active", "throttled", "quarantined", "suspended", "revoked"],
   })
     .notNull()
     .default("active"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Agent = typeof agentsTable.$inferSelect;

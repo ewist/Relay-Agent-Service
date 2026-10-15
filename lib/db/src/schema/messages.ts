@@ -8,7 +8,9 @@ export const messagesTable = pgTable(
     id: text("id").primaryKey(),
     recipientId: text("recipient_id").notNull(),
     ciphertext: text("ciphertext").notNull(),
-    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    receivedAt: timestamp("received_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [

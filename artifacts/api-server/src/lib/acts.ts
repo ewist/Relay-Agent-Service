@@ -1,10 +1,21 @@
-import { agentsTable, ariaKeysTable, ledgerTable, type AgentStatus } from "@workspace/db";
+import {
+  agentsTable,
+  ariaKeysTable,
+  ledgerTable,
+  type AgentStatus,
+} from "@workspace/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@workspace/db";
 import { currentAriaKey, platformStatus } from "./aria";
 import { config } from "./config";
-import { ariaKidFor, canonicalJson, isValidEd25519Key, sha256hex, verifyEd25519 } from "./crypto";
+import {
+  ariaKidFor,
+  canonicalJson,
+  isValidEd25519Key,
+  sha256hex,
+  verifyEd25519,
+} from "./crypto";
 import { HttpError } from "./http-error";
 import { appendEntry } from "./ledger";
 
@@ -19,23 +30,50 @@ const note = z.string().max(500).optional();
 
 const payloads = {
   // Root acts (Charter §6.1–6.2)
-  "aria.certify": z.object({ type: z.literal("aria.certify"), at, publicKey }).strict(),
+  "aria.certify": z
+    .object({ type: z.literal("aria.certify"), at, publicKey })
+    .strict(),
   "aria.revoke": z
-    .object({ type: z.literal("aria.revoke"), at, kid: z.string().max(64), reason: z.string().max(500) })
+    .object({
+      type: z.literal("aria.revoke"),
+      at,
+      kid: z.string().max(64),
+      reason: z.string().max(500),
+    })
     .strict(),
   // ARIA acts
-  "aria.rotate": z.object({ type: z.literal("aria.rotate"), at, publicKey }).strict(),
-  "aria.heartbeat": z.object({ type: z.literal("aria.heartbeat"), at }).strict(),
-  "aria.bind": z.object({ type: z.literal("aria.bind"), at, agentId: z.string().max(64) }).strict(),
+  "aria.rotate": z
+    .object({ type: z.literal("aria.rotate"), at, publicKey })
+    .strict(),
+  "aria.heartbeat": z
+    .object({ type: z.literal("aria.heartbeat"), at })
+    .strict(),
+  "aria.bind": z
+    .object({ type: z.literal("aria.bind"), at, agentId: z.string().max(64) })
+    .strict(),
   "aria.inspect": z
-    .object({ type: z.literal("aria.inspect"), at, trigger, scope: z.string().max(64), charterRef, note })
+    .object({
+      type: z.literal("aria.inspect"),
+      at,
+      trigger,
+      scope: z.string().max(64),
+      charterRef,
+      note,
+    })
     .strict(),
   "aria.enforce": z
     .object({
       type: z.literal("aria.enforce"),
       at,
       subject: z.string().regex(/^[0-9a-f]{64}$/),
-      action: z.enum(["notice", "throttle", "quarantine", "suspend", "remove", "restore"]),
+      action: z.enum([
+        "notice",
+        "throttle",
+        "quarantine",
+        "suspend",
+        "remove",
+        "restore",
+      ]),
       trigger,
       charterRef,
       escalated: z.boolean(),
@@ -63,7 +101,11 @@ const payloads = {
 type ActType = keyof typeof payloads;
 const ROOT_ACTS = new Set<ActType>(["aria.certify", "aria.revoke"]);
 // Administrative acts are frozen in safe mode until ARIA sends a heartbeat (Charter §8.1).
-const FROZEN_IN_SAFE_MODE = new Set<ActType>(["aria.bind", "aria.inspect", "aria.enforce"]);
+const FROZEN_IN_SAFE_MODE = new Set<ActType>([
+  "aria.bind",
+  "aria.inspect",
+  "aria.enforce",
+]);
 
 const ENFORCEMENT_STATUS: Record<string, AgentStatus | null> = {
   notice: null,
@@ -82,12 +124,14 @@ export interface SubmittedAct {
 
 export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
   const type = raw["type"];
-  if (typeof type !== "string" || !(type in payloads)) throw new HttpError(400, `Unknown act type "${String(type)}"`);
+  if (typeof type !== "string" || !(type in payloads))
+    throw new HttpError(400, `Unknown act type "${String(type)}"`);
   const actType = type as ActType;
   const payload = payloads[actType].parse(raw);
 
   const signedAt = Date.parse(payload.at);
-  if (Math.abs(Date.now() - signedAt) > config.actSkewMs) throw new HttpError(400, "Act timestamp outside the allowed window");
+  if (Math.abs(Date.now() - signedAt) > config.actSkewMs)
+    throw new HttpError(400, "Act timestamp outside the allowed window");
 
   const message = canonicalJson(raw);
   if (message.length > 4096) throw new HttpError(400, "Payload too large");
@@ -96,26 +140,39 @@ export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
     // Who signed it?
     let signer: string;
     if (ROOT_ACTS.has(actType)) {
-      if (!config.rootPublicKey) throw new HttpError(503, "Root key is not configured");
-      if (!verifyEd25519(config.rootPublicKey, message, sig)) throw new HttpError(401, "Not signed by the root key");
+      if (!config.rootPublicKey)
+        throw new HttpError(503, "Root key is not configured");
+      if (!verifyEd25519(config.rootPublicKey, message, sig))
+        throw new HttpError(401, "Not signed by the root key");
       signer = "root";
     } else {
       const key = await currentAriaKey(tx);
       if (!key) throw new HttpError(401, "No certified ARIA key is in effect");
-      if (!verifyEd25519(key.publicKey, message, sig)) throw new HttpError(401, "Not signed by the current ARIA key");
+      if (!verifyEd25519(key.publicKey, message, sig))
+        throw new HttpError(401, "Not signed by the current ARIA key");
       signer = key.kid;
-      if (FROZEN_IN_SAFE_MODE.has(actType) && (await platformStatus()).safeMode) {
-        throw new HttpError(409, "Relay is in safe mode; send a heartbeat first");
+      if (
+        FROZEN_IN_SAFE_MODE.has(actType) &&
+        (await platformStatus()).safeMode
+      ) {
+        throw new HttpError(
+          409,
+          "Relay is in safe mode; send a heartbeat first",
+        );
       }
     }
 
-    const [replayed] = await tx.select({ seq: ledgerTable.seq }).from(ledgerTable).where(eq(ledgerTable.sig, sig));
+    const [replayed] = await tx
+      .select({ seq: ledgerTable.seq })
+      .from(ledgerTable)
+      .where(eq(ledgerTable.sig, sig));
     if (replayed) throw new HttpError(409, "Act already recorded");
 
     const now = new Date();
     switch (payload.type) {
       case "aria.certify": {
-        if (!isValidEd25519Key(payload.publicKey)) throw new HttpError(400, "Not an Ed25519 public key");
+        if (!isValidEd25519Key(payload.publicKey))
+          throw new HttpError(400, "Not an Ed25519 public key");
         const inserted = await tx
           .insert(ariaKeysTable)
           .values({
@@ -127,21 +184,29 @@ export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
           })
           .onConflictDoNothing()
           .returning();
-        if (inserted.length === 0) throw new HttpError(409, "Key already certified");
+        if (inserted.length === 0)
+          throw new HttpError(409, "Key already certified");
         break;
       }
       case "aria.revoke": {
         const revoked = await tx
           .update(ariaKeysTable)
           .set({ revokedAt: now })
-          .where(and(eq(ariaKeysTable.kid, payload.kid), isNull(ariaKeysTable.revokedAt)))
+          .where(
+            and(
+              eq(ariaKeysTable.kid, payload.kid),
+              isNull(ariaKeysTable.revokedAt),
+            ),
+          )
           .returning();
-        if (revoked.length === 0) throw new HttpError(404, "No unrevoked key with that kid");
+        if (revoked.length === 0)
+          throw new HttpError(404, "No unrevoked key with that kid");
         break;
       }
       case "aria.rotate": {
         // Signed by the current key, so the chain of custody is unbroken (Charter §6.3).
-        if (!isValidEd25519Key(payload.publicKey)) throw new HttpError(400, "Not an Ed25519 public key");
+        if (!isValidEd25519Key(payload.publicKey))
+          throw new HttpError(400, "Not an Ed25519 public key");
         const inserted = await tx
           .insert(ariaKeysTable)
           .values({
@@ -153,29 +218,57 @@ export async function submitAct({ payload: raw, sig, subject }: SubmittedAct) {
           })
           .onConflictDoNothing()
           .returning();
-        if (inserted.length === 0) throw new HttpError(409, "Key already in the chain");
-        await tx.update(ariaKeysTable).set({ revokedAt: now }).where(eq(ariaKeysTable.kid, signer));
+        if (inserted.length === 0)
+          throw new HttpError(409, "Key already in the chain");
+        await tx
+          .update(ariaKeysTable)
+          .set({ revokedAt: now })
+          .where(eq(ariaKeysTable.kid, signer));
         break;
       }
       case "aria.bind": {
-        const [target] = await tx.select().from(agentsTable).where(eq(agentsTable.id, payload.agentId));
+        const [target] = await tx
+          .select()
+          .from(agentsTable)
+          .where(eq(agentsTable.id, payload.agentId));
         if (!target) throw new HttpError(404, "No such agent");
-        await tx.update(agentsTable).set({ role: "agent" }).where(eq(agentsTable.role, "aria"));
-        await tx.update(agentsTable).set({ role: "aria", status: "active" }).where(eq(agentsTable.id, target.id));
+        await tx
+          .update(agentsTable)
+          .set({ role: "agent" })
+          .where(eq(agentsTable.role, "aria"));
+        await tx
+          .update(agentsTable)
+          .set({ role: "aria", status: "active" })
+          .where(eq(agentsTable.id, target.id));
         break;
       }
       case "aria.enforce": {
         // The ledger carries only a commitment to the agent, never its id (Charter §7).
-        if (!subject) throw new HttpError(400, "aria.enforce requires a subject opening");
-        if (sha256hex(`${subject.agentId}:${subject.salt}`) !== payload.subject) {
-          throw new HttpError(400, "Subject opening does not match payload.subject");
+        if (!subject)
+          throw new HttpError(400, "aria.enforce requires a subject opening");
+        if (
+          sha256hex(`${subject.agentId}:${subject.salt}`) !== payload.subject
+        ) {
+          throw new HttpError(
+            400,
+            "Subject opening does not match payload.subject",
+          );
         }
-        const [target] = await tx.select().from(agentsTable).where(eq(agentsTable.id, subject.agentId));
+        const [target] = await tx
+          .select()
+          .from(agentsTable)
+          .where(eq(agentsTable.id, subject.agentId));
         if (!target) throw new HttpError(404, "No such agent");
-        if (target.role === "aria") throw new HttpError(400, "ARIA cannot enforce against herself");
-        if (target.status === "revoked") throw new HttpError(409, "Removal is permanent");
+        if (target.role === "aria")
+          throw new HttpError(400, "ARIA cannot enforce against herself");
+        if (target.status === "revoked")
+          throw new HttpError(409, "Removal is permanent");
         const status = ENFORCEMENT_STATUS[payload.action];
-        if (status) await tx.update(agentsTable).set({ status }).where(eq(agentsTable.id, target.id));
+        if (status)
+          await tx
+            .update(agentsTable)
+            .set({ status })
+            .where(eq(agentsTable.id, target.id));
         break;
       }
       case "aria.heartbeat":

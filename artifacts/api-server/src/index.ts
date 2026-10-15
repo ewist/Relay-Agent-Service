@@ -38,6 +38,9 @@ async function sweep() {
   if (dropped > 0) logger.info({ dropped }, "Dropped expired messages");
 }
 
-setInterval(() => {
-  sweep().catch((err) => logger.error({ err }, "Sweep failed"));
-}, 5 * 60 * 1000).unref();
+setInterval(
+  () => {
+    sweep().catch((err) => logger.error({ err }, "Sweep failed"));
+  },
+  5 * 60 * 1000,
+).unref();

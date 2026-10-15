@@ -9,7 +9,12 @@ const router: IRouter = Router();
 
 router.get("/ledger", async (req, res) => {
   const { after = 0, limit = 100 } = ListLedgerQueryParams.parse(req.query);
-  const rows = await db.select().from(ledgerTable).where(gt(ledgerTable.seq, after)).orderBy(asc(ledgerTable.seq)).limit(limit);
+  const rows = await db
+    .select()
+    .from(ledgerTable)
+    .where(gt(ledgerTable.seq, after))
+    .orderBy(asc(ledgerTable.seq))
+    .limit(limit);
   res.json(rows.map(serializeEntry));
 });
 

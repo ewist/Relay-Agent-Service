@@ -20,9 +20,17 @@ export function entryHash(entry: Omit<LedgerEntry, "hash">): string {
   );
 }
 
-export async function ledgerHead(tx: Tx | typeof db = db): Promise<{ seq: number; hash: string }> {
-  const [head] = await tx.select().from(ledgerTable).orderBy(desc(ledgerTable.seq)).limit(1);
-  return head ? { seq: head.seq, hash: head.hash } : { seq: 0, hash: GENESIS_HASH };
+export async function ledgerHead(
+  tx: Tx | typeof db = db,
+): Promise<{ seq: number; hash: string }> {
+  const [head] = await tx
+    .select()
+    .from(ledgerTable)
+    .orderBy(desc(ledgerTable.seq))
+    .limit(1);
+  return head
+    ? { seq: head.seq, hash: head.hash }
+    : { seq: 0, hash: GENESIS_HASH };
 }
 
 /**
@@ -31,7 +39,12 @@ export async function ledgerHead(tx: Tx | typeof db = db): Promise<{ seq: number
  */
 export async function appendEntry(
   tx: Tx,
-  entry: { kind: string; payload: Record<string, unknown>; signer: string; sig: string },
+  entry: {
+    kind: string;
+    payload: Record<string, unknown>;
+    signer: string;
+    sig: string;
+  },
 ): Promise<LedgerEntry> {
   await tx.execute(sql`select pg_advisory_xact_lock(7243)`);
   const head = await ledgerHead(tx);

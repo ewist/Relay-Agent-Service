@@ -16,16 +16,29 @@ router.post("/messages", requireAgent, async (req, res) => {
   const sender = req.agent!;
   const body = SendMessageBody.parse(req.body);
 
-  const [recipient] = await db.select().from(agentsTable).where(eq(agentsTable.id, body.to)).limit(1);
-  if (!recipient || recipient.status === "revoked") throw new HttpError(404, "No such recipient");
+  const [recipient] = await db
+    .select()
+    .from(agentsTable)
+    .where(eq(agentsTable.id, body.to))
+    .limit(1);
+  if (!recipient || recipient.status === "revoked")
+    throw new HttpError(404, "No such recipient");
   if (sender.status === "quarantined" && recipient.role !== "aria") {
     throw new HttpError(403, "Quarantined agents can only message ARIA");
   }
-  if (!take(`send:${sender.id}`, sendLimitFor(sender))) throw new HttpError(429, "Send limit reached; try later");
+  if (!take(`send:${sender.id}`, sendLimitFor(sender)))
+    throw new HttpError(429, "Send limit reached; try later");
 
   const expiresAt = new Date(Date.now() + config.messageTtlMs);
   const id = `msg_${b64url.encode(randomBytes(16))}`;
-  await db.insert(messagesTable).values({ id, recipientId: recipient.id, ciphertext: body.ciphertext, expiresAt });
+  await db
+    .insert(messagesTable)
+    .values({
+      id,
+      recipientId: recipient.id,
+      ciphertext: body.ciphertext,
+      expiresAt,
+    });
 
   res.status(202).json({ id, expiresAt: expiresAt.toISOString() });
 });
@@ -38,7 +51,11 @@ router.get("/messages", requireAgent, async (req, res) => {
     .orderBy(asc(messagesTable.receivedAt))
     .limit(100);
   res.json({
-    messages: rows.map((m) => ({ id: m.id, ciphertext: m.ciphertext, receivedAt: m.receivedAt.toISOString() })),
+    messages: rows.map((m) => ({
+      id: m.id,
+      ciphertext: m.ciphertext,
+      receivedAt: m.receivedAt.toISOString(),
+    })),
   });
 });
 
@@ -51,7 +68,12 @@ router.post("/messages/ack", requireAgent, async (req, res) => {
   }
   const deleted = await db
     .delete(messagesTable)
-    .where(and(eq(messagesTable.recipientId, req.agent!.id), inArray(messagesTable.id, ids)))
+    .where(
+      and(
+        eq(messagesTable.recipientId, req.agent!.id),
+        inArray(messagesTable.id, ids),
+      ),
+    )
     .returning({ id: messagesTable.id });
   res.json({ deleted: deleted.length });
 });
