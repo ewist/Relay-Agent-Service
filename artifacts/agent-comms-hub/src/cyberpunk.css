@@ -1,0 +1,539 @@
+.relay-cyberpunk-variant {
+  --night: #10191c;
+  --night-raised: #172326;
+  --night-panel: #1b292b;
+  --line: rgba(162, 193, 181, .19);
+  --ink: #dce6d9;
+  --muted: #a0b1a7;
+  --dim: #81968d;
+  --mint: #93e0c0;
+  --amber: #e4b578;
+  --signal: #ee8b77;
+  min-height: 100dvh;
+  background: var(--night);
+  color: var(--ink);
+  isolation: isolate;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview {
+  --background: 190 20% 10%;
+  --foreground: 90 18% 88%;
+  --border: 165 15% 28%;
+  --input: 165 15% 28%;
+  --ring: 154 56% 72%;
+  --card: 186 19% 14%;
+  --card-foreground: 90 18% 88%;
+  --primary: 154 56% 72%;
+  --primary-foreground: 190 20% 10%;
+  --secondary: 183 16% 18%;
+  --secondary-foreground: 90 18% 88%;
+  --muted: 183 16% 18%;
+  --muted-foreground: 155 12% 65%;
+  --accent: 28 63% 68%;
+  --accent-foreground: 190 20% 10%;
+  background:
+    radial-gradient(ellipse at 78% 7%, rgba(73, 133, 122, .12), transparent 31rem),
+    linear-gradient(180deg, #111a1d 0%, #121c1f 38%, #172326 100%);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  top: 76px;
+  height: 640px;
+  opacity: .24;
+  background:
+    linear-gradient(90deg, transparent 0 4%, rgba(147, 224, 192, .18) 4.1% 4.18%, transparent 4.3% 100%),
+    repeating-linear-gradient(90deg, transparent 0 58px, rgba(147, 224, 192, .08) 59px 60px, transparent 61px 118px),
+    linear-gradient(180deg, transparent 62%, var(--night) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.7) 56%, transparent 100%);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview,
+.relay-cyberpunk-variant .relay-cyberpunk-preview * {
+  box-sizing: border-box;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview ::selection {
+  background: #93e0c0;
+  color: #10191c;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview a {
+  color: inherit;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .eyebrow {
+  color: var(--mint);
+  font-family: "DM Mono", monospace;
+  letter-spacing: .16em;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .serif,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-title,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .section-heading,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .thesis-copy h2,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .closing-section h2 {
+  font-family: "Newsreader", Georgia, serif;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .skip-link:focus {
+  background: var(--mint);
+  color: var(--night);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .site-header {
+  height: 76px;
+  background: rgba(16, 25, 28, .88);
+  backdrop-filter: blur(18px);
+  border-bottom-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .header-inner {
+  width: min(1340px, calc(100% - 96px));
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .brand-mark {
+  color: var(--ink);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .brand-period {
+  color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .brand-symbol i {
+  background: var(--mint);
+  border-radius: 0;
+  box-shadow: 0 0 10px rgba(147, 224, 192, .2);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .brand-symbol i:nth-child(2) {
+  background: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .brand-symbol i:nth-child(3) {
+  background: #7faaa0;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .desktop-nav a,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .footer-links a {
+  color: #b4c4bb;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .desktop-nav a:hover,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .footer-links a:hover {
+  color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .status-dot,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .note-marker {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .header-cta,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .button-primary {
+  background: var(--mint);
+  color: var(--night);
+  font-weight: 600;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .header-cta:hover,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .button-primary:hover {
+  background: #b6f0d5;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero {
+  min-height: 640px;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-title {
+  color: #e2e9de;
+  text-shadow: 0 7px 34px rgba(147, 224, 192, .1);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-title span,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .section-heading span {
+  color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-description,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .section-lede,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .identity-intro,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .thesis-copy p {
+  color: var(--muted);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .text-link,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .closing-link {
+  color: var(--mint);
+  border-color: rgba(147, 224, 192, .45);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-note,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-index {
+  color: var(--dim);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-art {
+  background:
+    linear-gradient(rgba(147,224,192,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147,224,192,.045) 1px, transparent 1px),
+    radial-gradient(ellipse at center, #263b39 0%, #1a292b 58%, #172326 100%);
+  background-size: 34px 34px, 34px 34px, auto;
+  border: 1px solid rgba(147, 224, 192, .24);
+  box-shadow: inset 0 0 80px rgba(14, 23, 25, .55), 0 24px 70px rgba(0, 0, 0, .2);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-art::before,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .hero-art::after {
+  background: rgba(147, 224, 192, .12);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .art-topline,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .art-index,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .art-caption,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .caption-mark {
+  color: #a0b7aa;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .network-orbit {
+  border-color: rgba(147, 224, 192, .24);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .network-lines path {
+  stroke: #90d9bb;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .agent-node {
+  border-color: rgba(147, 224, 192, .28);
+  background: rgba(20, 34, 35, .94);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .node-glyph {
+  color: var(--mint);
+  background: rgba(147, 224, 192, .12);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .node-label {
+  color: #d6e3d9;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .node-state {
+  color: #94aa9e;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .relay-core {
+  background: #203735;
+  border-color: var(--mint);
+  box-shadow: 0 0 34px rgba(147, 224, 192, .15), inset 0 0 30px rgba(147, 224, 192, .07);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .core-caption {
+  color: #b0c8bb;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .core-orbit {
+  border-color: rgba(147, 224, 192, .38);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .diagram-tag {
+  color: var(--amber);
+  background: #182627;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .tag-top {
+  left: 18px;
+  top: 121px;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .thesis-band,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .continuity-section,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-section {
+  background: #192628;
+  border-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .thesis-copy h2,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .section-heading,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .closing-section h2 {
+  color: #e0e8dc;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .thesis-copy h2 em,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .closing-section h2 em {
+  color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .thesis-index,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .closing-meta {
+  color: var(--dim);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .section-number,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .row-number,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .step-no,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principle-number {
+  color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .approach-rows,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .approach-row,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principles-list,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principle {
+  border-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .row-icon {
+  border-color: rgba(147, 224, 192, .28);
+  color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .row-content h3,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .handoff-step strong {
+  color: #dce6d9;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .row-content p,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .handoff-step small,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .diagram-footnote {
+  color: #9caea4;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .capability-state {
+  border-color: rgba(228, 181, 120, .4);
+  color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .continuity-diagram {
+  background: #172426;
+  border-color: rgba(147, 224, 192, .2);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .diagram-header,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .diagram-footnote {
+  border-color: var(--line);
+  color: #a0b1a7;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .step-icon {
+  color: var(--mint);
+  border-color: rgba(147, 224, 192, .3);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .selected-step {
+  background: rgba(147, 224, 192, .08);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .handoff-connector {
+  border-color: rgba(147, 224, 192, .35);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .footnote-dot {
+  background: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-panel {
+  background: #192628;
+  border-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-art {
+  background:
+    linear-gradient(rgba(147,224,192,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147,224,192,.04) 1px, transparent 1px),
+    #172426;
+  background-size: 32px 32px;
+  border-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-art::before,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-art::after {
+  background: rgba(147, 224, 192, .13);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-rings {
+  border-color: rgba(147, 224, 192, .32);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-ring {
+  border-color: rgba(147, 224, 192, .38);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ring-c {
+  border-color: rgba(228, 181, 120, .55);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-seal {
+  background: #1d3230;
+  color: var(--mint);
+  border-color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-legend {
+  color: #a0b1a7;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-legend i,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ring-point {
+  background: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-legend span:last-child i {
+  background: #91a79b;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-callout {
+  color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-copy > p,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .trust-list li {
+  color: var(--muted);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .list-dash {
+  background: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principles-section {
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(103, 171, 146, .12), transparent 32rem),
+    #172628;
+  color: var(--ink);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principles-section .eyebrow,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principles-section .section-lede,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principle p {
+  color: #a8b9af;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principles-section .section-heading,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principle h3 {
+  color: #e1e8dd;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .principles-section .section-heading span {
+  color: var(--mint);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .status-ledger {
+  border-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ledger-row {
+  border-color: var(--line);
+  color: #d1ddd2;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ledger-head,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ledger-row > span:last-child,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .status-foot {
+  color: #91a59a;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ledger-status {
+  color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .ledger-status i {
+  border-color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-section {
+  background: #252b27;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-symbol span {
+  border-color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-symbol span:nth-child(2) {
+  background: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-copy .eyebrow,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-stamp {
+  color: var(--amber);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-copy h2 {
+  color: #e3e8dd;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-copy p {
+  color: #b4bdb1;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .safety-stamp {
+  border-color: rgba(228, 181, 120, .4);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .closing-section > p {
+  color: var(--muted);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .site-footer {
+  background: #111b1d;
+  border-color: var(--line);
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .footer-inner > p,
+.relay-cyberpunk-variant .relay-cyberpunk-preview .footer-note {
+  color: #91a59a;
+}
+
+.relay-cyberpunk-variant .relay-cyberpunk-preview .menu-toggle {
+  background: transparent;
+  border-color: rgba(147, 224, 192, .35);
+  color: var(--mint);
+}
+
+@media (max-width: 960px) {
+  .relay-cyberpunk-variant .relay-cyberpunk-preview .header-inner {
+    width: calc(100% - 56px);
+  }
+}
+
+@media (max-width: 700px) {
+  .relay-cyberpunk-variant .relay-cyberpunk-preview .header-inner {
+    width: calc(100% - 40px);
+  }
+
+  .relay-cyberpunk-variant .relay-cyberpunk-preview .mobile-nav {
+    background: #111b1d;
+    border-color: var(--line);
+  }
+
+  .relay-cyberpunk-variant .relay-cyberpunk-preview .mobile-nav a {
+    color: #d0ddd2;
+    border-color: var(--line);
+  }
+
+  .relay-cyberpunk-variant .relay-cyberpunk-preview .menu-toggle:focus-visible,
+  .relay-cyberpunk-variant .relay-cyberpunk-preview a:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+  }
+}
+
+@media (max-width: 390px) {
+  .relay-cyberpunk-variant .relay-cyberpunk-preview .header-inner {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relay-cyberpunk-variant *,
+  .relay-cyberpunk-variant *::before,
+  .relay-cyberpunk-variant *::after {
+    scroll-behavior: auto !important;
+  }
+}

@@ -39,7 +39,8 @@ function App() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="page-grain min-h-[100dvh]" id="top">
+    <div className="relay-cyberpunk-variant">
+      <div className="relay-cyberpunk-preview page-grain min-h-[100dvh]" id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <div className="header-inner">
@@ -339,6 +340,7 @@ function App() {
           <span className="footer-note mono">CONCEPT STAGE / STATUS</span>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
