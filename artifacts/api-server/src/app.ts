@@ -3,8 +3,12 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { errorHandler } from "./lib/http-error";
 
 const app: Express = express();
+
+// One proxy hop in front (Replit). req.ip feeds in-memory rate limits only.
+app.set("trust proxy", 1);
 
 app.use(
   pinoHttp({
@@ -26,9 +30,18 @@ app.use(
   }),
 );
 app.use(cors());
-app.use(express.json());
+app.use(
+  express.json({
+    limit: "128kb",
+    // Signed requests are verified against the exact bytes received.
+    verify: (req, _res, buf) => {
+      (req as express.Request).rawBody = buf;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+app.use(errorHandler);
 
 export default app;

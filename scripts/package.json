@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
+    "relay:keygen": "tsx ./src/relay-keygen.ts",
+    "relay:demo": "tsx ./src/relay-demo.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

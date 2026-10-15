@@ -1,0 +1,41 @@
+import { randomBytes } from "node:crypto";
+import { logger } from "./logger";
+
+function intEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0) {
+    throw new Error(`${name} must be a non-negative integer, got "${raw}"`);
+  }
+  return value;
+}
+
+const HOUR = 60 * 60 * 1000;
+
+function serverSecret(): Buffer {
+  const raw = process.env["RELAY_SERVER_SECRET"];
+  if (raw) return Buffer.from(raw);
+  logger.warn("RELAY_SERVER_SECRET not set; using an ephemeral secret (challenges reset on restart)");
+  return randomBytes(32);
+}
+
+export const config = {
+  /** base64url Ed25519 public key that certifies ARIA keys (Charter §6.1). */
+  rootPublicKey: process.env["RELAY_ROOT_PUBLIC_KEY"] || null,
+  /** HMAC secret for stateless registration challenges. */
+  serverSecret: serverSecret(),
+  /** Leading zero bits required by the registration proof-of-work (Charter §11.2). */
+  powBits: intEnv("RELAY_POW_BITS", 20),
+  challengeTtlMs: 10 * 60 * 1000,
+  /** Delay before a root-certified ARIA key takes effect (Charter §6.2). */
+  certDelayMs: intEnv("RELAY_CERT_DELAY_HOURS", 72) * HOUR,
+  /** Missing heartbeat for this long puts Relay into safe mode (Charter §8.1). */
+  heartbeatGraceMs: intEnv("RELAY_HEARTBEAT_GRACE_HOURS", 72) * HOUR,
+  /** Undelivered ciphertext is dropped after this long (Charter §2.5). */
+  messageTtlMs: intEnv("RELAY_MESSAGE_TTL_DAYS", 30) * 24 * HOUR,
+  /** Allowed clock skew for signed requests. */
+  requestSkewMs: 60 * 1000,
+  /** Allowed clock skew for signed ledger acts. */
+  actSkewMs: 5 * 60 * 1000,
+};
