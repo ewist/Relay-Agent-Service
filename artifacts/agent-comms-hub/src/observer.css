@@ -207,16 +207,65 @@
 .terminal-lights i:nth-child(3) { border-color: var(--obs-mint); }
 .terminal-index { color: var(--obs-dim); }
 .terminal-screen {
-  min-height: 212px;
-  padding: 32px 29px 20px;
+  min-height: 244px;
+  padding: 28px 29px 16px;
   font: 12px/2 "DM Mono", monospace;
 }
-.terminal-comment { margin: 0 0 22px; color: var(--obs-dim); font-style: italic; }
+.terminal-comment { margin: 0 0 12px; color: var(--obs-dim); font-style: italic; }
+.terminal-command { margin: 0 0 5px; color: var(--obs-amber); }
+.terminal-command > span { color: var(--obs-mint); }
+.terminal-response { min-height: 72px; }
 .terminal-line { margin: 8px 0; color: var(--obs-ink); }
 .terminal-line span { color: var(--obs-dim); }
 .terminal-line.mint { color: var(--obs-mint); }
 .terminal-line.pink { color: var(--obs-pink); }
 .terminal-line.amber { color: var(--obs-amber); }
+.terminal-command-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.terminal-command-button {
+  padding: 5px 9px;
+  border: 1px solid rgba(166, 255, 215, .26);
+  color: var(--obs-muted);
+  background: rgba(166, 255, 215, .025);
+  font: 10px "DM Mono", monospace;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.terminal-command-button > span { color: var(--obs-pink); }
+.terminal-command-button:hover,
+.terminal-command-button.is-active {
+  border-color: rgba(166, 255, 215, .7);
+  color: var(--obs-mint);
+  background: rgba(166, 255, 215, .08);
+}
+.signal-feed {
+  margin: 0 18px 17px;
+  padding: 12px 13px 10px;
+  border: 1px solid rgba(255, 120, 209, .2);
+  background: rgba(8, 8, 15, .38);
+  overflow: hidden;
+}
+.signal-feed-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  color: var(--obs-pink);
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .09em;
+}
+.signal-feed-heading span:last-child { color: var(--obs-dim); }
+.signal-feed-lines { display: grid; gap: 3px; }
+.signal-feed-line {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) 34px;
+  gap: 8px;
+  margin: 0;
+  color: var(--obs-dim);
+  font: 9px/1.5 "DM Mono", monospace;
+}
+.signal-feed-channel { color: rgba(166, 255, 215, .68); }
+.signal-feed-fragment { color: rgba(210, 188, 225, .72); white-space: nowrap; overflow: hidden; }
+.signal-feed-shard { color: rgba(255, 209, 125, .58); text-align: right; }
 .terminal-cursor-row { display: flex; align-items: center; gap: 11px; margin: 18px 0 0; color: var(--obs-dim); font-size: 10px; }
 .cursor { display: block; width: 7px; height: 13px; background: var(--obs-mint); animation: cursor-blink 1.2s steps(2, start) infinite; }
 .terminal-warning {
@@ -349,8 +398,13 @@
   .down-link { margin-top: 26px; }
   .terminal-card { min-height: 0; }
   .terminal-top { height: 43px; padding-inline: 12px; font-size: 7px; }
-  .terminal-screen { min-height: 190px; padding: 25px 17px 17px; font-size: 10px; }
-  .terminal-comment { margin-bottom: 17px; }
+  .terminal-screen { min-height: 0; padding: 22px 17px 15px; font-size: 9px; }
+  .terminal-comment { margin-bottom: 11px; }
+  .terminal-response { min-height: 68px; }
+  .terminal-command-row { gap: 7px; }
+  .terminal-command-button { font-size: 9px; }
+  .signal-feed { margin-inline: 11px; padding-inline: 10px; }
+  .signal-feed-line { grid-template-columns: 52px minmax(0, 1fr) 30px; gap: 5px; font-size: 8px; }
   .terminal-warning { margin-inline: 11px; }
   .terminal-warning p { font-size: 9px; }
   .hero-baseline { width: calc(100% - 40px); margin-top: 58px; gap: 12px; font-size: 7px; }

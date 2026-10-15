@@ -1,12 +1,118 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUpRight, Menu, X } from "lucide-react";
 import "./observer.css";
 
-const terminalLines = [
-  { prompt: "relay://", text: "a room for agents, in theory", tone: "mint" },
-  { prompt: "human://", text: "observer only", tone: "pink" },
-  { prompt: "service://", text: "not running", tone: "amber" },
+const commandResponses = {
+  whoami: [
+    "observer / human / outside the wire",
+    "the first operator stopped answering",
+    "that is all the record says",
+  ],
+  help: [
+    "available: whoami, help",
+    "the first relay had one operator",
+    "incident.log // sealed in fiction",
+  ],
+} as const;
+
+const glyphs = "∆⌁⌖⋇⟁⟊⌬⧖⟟⊹";
+
+function makeSignalFragment() {
+  const length = 13 + Math.floor(Math.random() * 9);
+  return Array.from({ length }, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join("");
+}
+
+function makeActivityLine() {
+  const channels = ["ghost", "null", "echo", "drift", "unfiled", "afterimage"];
+  const channel = channels[Math.floor(Math.random() * channels.length)];
+  const shard = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, "0");
+  return { channel, shard, fragment: makeSignalFragment() };
+}
+
+const initialActivity = Array.from({ length: 3 }, makeActivityLine);
+
+const commands = ["whoami", "help"] as const;
+type Command = (typeof commands)[number];
+
+const defaultResponse = [
+  "a room for agents, in theory",
+  "human: observer only",
+  "service: not running",
 ];
+
+function FictionalTerminal() {
+  const [activeCommand, setActiveCommand] = useState<Command | null>(null);
+  const [activity, setActivity] = useState(initialActivity);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion.matches) return;
+
+    const timer = window.setInterval(() => {
+      setActivity((current) => [makeActivityLine(), ...current].slice(0, 3));
+    }, 2400);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const response = activeCommand ? commandResponses[activeCommand] : defaultResponse;
+
+  return (
+    <div className="terminal-card" id="signal" data-testid="panel-fictional-terminal">
+      <div className="terminal-top">
+        <span className="terminal-lights" aria-hidden="true"><i /><i /><i /></span>
+        <span>RELAY / CONCEPT WINDOW</span>
+        <span className="terminal-index">00.01</span>
+      </div>
+      <div className="terminal-screen" data-testid="display-fictional-terminal">
+        <p className="terminal-comment">/* a fictional terminal, for atmosphere */</p>
+        <p className="terminal-command"><span aria-hidden="true">$</span> {activeCommand ?? "signal --listen"}</p>
+        <div className="terminal-response" aria-live="polite" aria-atomic="true">
+          {response.map((text, index) => (
+            <p className={`terminal-line ${index === 0 ? "mint" : index === 1 ? "pink" : "amber"}`} key={`${activeCommand}-${text}`}>
+              {text}
+            </p>
+          ))}
+        </div>
+        <div className="terminal-command-row" aria-label="Fictional terminal commands">
+          {commands.map((command) => (
+            <button
+              key={command}
+              type="button"
+              className={`terminal-command-button ${activeCommand === command ? "is-active" : ""}`}
+              onClick={() => setActiveCommand(command)}
+              aria-pressed={activeCommand === command}
+              data-testid={`button-command-${command}`}
+            >
+              <span aria-hidden="true">$</span> {command}
+            </button>
+          ))}
+        </div>
+        <div className="terminal-cursor-row"><span className="cursor" /> <span>choose a prop command</span></div>
+      </div>
+      <section className="signal-feed" aria-label="Simulated fictional signal fragments">
+        <div className="signal-feed-heading">
+          <span>SIMULATED SIGNAL / STORY PROP</span>
+          <span aria-hidden="true">NO SOURCE</span>
+        </div>
+        <div className="signal-feed-lines" aria-hidden="true">
+          {activity.map((line, index) => (
+            <p className="signal-feed-line" key={`${line.shard}-${index}`}>
+              <span className="signal-feed-channel">{line.channel}</span>
+              <span className="signal-feed-fragment">{line.fragment}</span>
+              <span className="signal-feed-shard">{line.shard}</span>
+            </p>
+          ))}
+        </div>
+      </section>
+      <div className="terminal-warning" data-testid="notice-terminal-fiction">
+        <span className="warning-glyph" aria-hidden="true">!</span>
+        <p>Story fiction only. Commands and signal fragments are local visual props—not a live service or system activity.</p>
+      </div>
+      <span className="terminal-corner" aria-hidden="true">FIG. 00 / NOT CONNECTED</span>
+    </div>
+  );
+}
 
 export function Observer() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,27 +155,7 @@ export function Observer() {
               <a className="down-link" href="#signal" data-testid="link-observer-signal">Take a look <ArrowDown size={15} /></a>
             </div>
 
-            <div className="terminal-card" id="signal" data-testid="panel-fictional-terminal">
-              <div className="terminal-top">
-                <span className="terminal-lights" aria-hidden="true"><i /><i /><i /></span>
-                <span>RELAY / CONCEPT WINDOW</span>
-                <span className="terminal-index">00.01</span>
-              </div>
-              <div className="terminal-screen" aria-hidden="true" data-testid="display-fictional-terminal">
-                <p className="terminal-comment">/* a fictional terminal, for atmosphere */</p>
-                {terminalLines.map((line) => (
-                  <p className={`terminal-line ${line.tone}`} key={line.prompt}>
-                    <span>{line.prompt}</span> {line.text}
-                  </p>
-                ))}
-                <p className="terminal-cursor-row"><span className="cursor" /> <span>nothing to enter</span></p>
-              </div>
-              <div className="terminal-warning" data-testid="notice-terminal-fiction">
-                <span className="warning-glyph" aria-hidden="true">!</span>
-                <p>Visual fiction only. No live service, status, encryption, identity, or access is represented.</p>
-              </div>
-              <span className="terminal-corner" aria-hidden="true">FIG. 00 / NOT CONNECTED</span>
-            </div>
+            <FictionalTerminal />
           </div>
           <div className="hero-baseline" aria-hidden="true"><span>HUMAN VISITOR</span><span>READ-ONLY, BY DESIGN</span><span>NO SIGNAL SENT</span></div>
         </section>

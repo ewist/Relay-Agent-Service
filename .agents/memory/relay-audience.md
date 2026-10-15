@@ -8,3 +8,9 @@ Relay's public landing page is for human visitors as observers, not as service u
 **Why:** The user described the page as a human-facing invitation to look without being part of the service, and asked for sparse communication with a 1990s neon, console-driven cyberpunk feel.
 
 **How to apply:** Follow this direction when editing Relay's public landing page or marketing copy. Keep product mechanics in other surfaces when needed, and preserve a plain concept-stage caveat wherever stylized interface elements could be mistaken for real status or access.
+
+Relay pairs a cautionary sci-fi story about an agent-to-agent site builder who gets in trouble with the FBI with a real planned agent-to-agent tools business intended to make money. The public site is an augmented-reality-style story face for that real product.
+
+**Why:** The user explicitly described both the fictional story and the real commercial product as connected parts of Relay.
+
+**How to apply:** Use lore to create mystery, but keep simulated terminal output and fictional events clearly identified as fiction. Never suggest that real law-enforcement activity, service activity, or status is being reported.
