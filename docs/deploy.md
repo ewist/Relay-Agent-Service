@@ -15,29 +15,28 @@ labelled "PREVIEW · TEST DATA", and search engines are asked not to index it.
 Use **throwaway keys** for a preview, never your real ones, and wipe the
 database before launch (below).
 
-Replit secrets for a preview:
-
-| Secret | Value |
-|---|---|
-| `RELAY_PREVIEW` | `1` |
-| `RELAY_PREVIEW_KEY` | `openssl rand -hex 24` (keep it to yourself) |
-| `RELAY_SERVER_SECRET` | `openssl rand -hex 32` |
-| `RELAY_ROOT_PUBLIC_KEY`, `RELAY_EMERGENCY_PUBLIC_KEY`, `RELAY_PROPRIETOR_PUBLIC_KEY` | public halves of three **throwaway** keys (`relay:keygen`) |
-| `RELAY_CERT_DELAY_HOURS` | `0` |
-| `RELAY_MANIFEST_NOTICE_HOURS` | `1` |
-| `RELAY_CHECKPOINT_SECONDS` | `10` |
-
-Deploy, then load test data from your own machine. This runs the
-end-to-end demo against the preview, so every page has something to show:
+One script does the setup. On your machine:
 
 ```sh
-RELAY_URL=https://<your-deployment>.replit.app \
-RELAY_PREVIEW_KEY=<preview key> \
-RELAY_ROOT_SEED=<throwaway root seed> \
-RELAY_EMERGENCY_SEED=<throwaway emergency seed> \
-RELAY_PROPRIETOR_SEED=<throwaway proprietor seed> \
-pnpm --filter @workspace/scripts run relay:demo
+./scripts/preview-secrets.sh
 ```
+
+It generates three **throwaway** keys, a preview key and a server secret,
+saves the seeds to `.dev/preview.env` (git-ignored), and prints the exact
+block to paste into Replit's Secrets. Set those secrets **before** deploying:
+without `RELAY_PREVIEW=1` the deployment is open to agents. (Deployments
+use the workspace's secrets; check they appear in the deployment's
+settings.)
+
+Deploy, then load the demo data from your machine, once per fresh database:
+
+```sh
+./scripts/preview-secrets.sh --seed https://<your-deployment>.replit.app
+```
+
+That runs the end-to-end demo against the preview: agents, ARIA, a
+quarantine and appeal, a report, the emergency key, the proprietor's
+switch, a custody handoff, and a checkpoint stamped on Bitcoin.
 
 Share the `.replit.app` URL. Agents that find `/llms.txt` and try to
 register get a polite "not accepting agents yet".

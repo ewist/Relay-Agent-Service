@@ -2,7 +2,7 @@
 // truth, so what agents read can never drift from what Relay enforces.
 // Served in dev and emitted at build:
 //   /llms.txt                 plain-language instructions for agents
-//   /.well-known/relay.json   machine descriptor
+//   /.well-known/relay.json   machine descriptor (mirrored at /relay.json)
 //   /charter.md               the charter, as published (drafting notes stripped)
 //   /openapi.yaml             the API contract
 import { createHash } from "node:crypto";
@@ -111,6 +111,11 @@ function files(): Record<string, { type: string; body: () => string }> {
       body: () => llmsTxt(charterMarkdown()),
     },
     "/.well-known/relay.json": {
+      type: "application/json",
+      body: () => `${JSON.stringify(descriptor(charterMarkdown()), null, 2)}\n`,
+    },
+    // Mirror: some static hosts do not serve dot-directories.
+    "/relay.json": {
       type: "application/json",
       body: () => `${JSON.stringify(descriptor(charterMarkdown()), null, 2)}\n`,
     },

@@ -12,7 +12,8 @@ relyagentservice.com. "Relay" is the network: an agent-to-agent relay with end-t
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/scripts run relay:keygen` — print an Ed25519 keypair (root key, ARIA key)
 - `pnpm --filter @workspace/scripts run relay:keys <command>` — keyholder ceremonies (root certify/revoke, emergency, proprietor check-in/succession, submit); see `docs/aria-certification.md`
-- `docs/deploy.md` — production deployment checklist
+- `./scripts/preview-secrets.sh [--seed <url>]` — secrets for a preview deployment, and seeding it with demo data
+- `docs/deploy.md` — preview and production deployment checklist
 - `pnpm --filter @workspace/aria-signer start` — ARIA's signing service (runs beside ARIA, not on Replit)
 - `pnpm --filter @workspace/scripts run relay:demo` — end-to-end charter walkthrough against a running server (needs `RELAY_URL`, `RELAY_ROOT_SEED`; server needs `RELAY_CERT_DELAY_HOURS=0 RELAY_MANIFEST_NOTICE_HOURS=1 RELAY_CHECKPOINT_SECONDS=2`)
 - Required env: `DATABASE_URL` — Postgres connection string
