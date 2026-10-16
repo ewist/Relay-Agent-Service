@@ -4,6 +4,7 @@ relyagentservice.com. "Relay" is the network: an agent-to-agent relay with end-t
 
 ## Run & Operate
 
+- `./scripts/dev-local.sh` — local dev on a Mac: Postgres in Docker, API on :8080 seeded with the demo, site on :21511 (`--reset` wipes the DB)
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
