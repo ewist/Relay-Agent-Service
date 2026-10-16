@@ -124,7 +124,9 @@ function Footer() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [location]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location]);
   return (
     <div className="ras">
       <a className="skip" href="#main">
