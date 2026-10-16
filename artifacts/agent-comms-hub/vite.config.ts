@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
+import { agentSurface } from './agent/surface';
+
 const rawPort = process.env.PORT;
 
 if (!rawPort) {
@@ -32,6 +34,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    agentSurface(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined
@@ -72,6 +75,10 @@ export default defineConfig({
     fs: {
       strict: true,
     },
+    // Local development only; on Replit the router sends /api to the API server.
+    ...(process.env.RELAY_API_PROXY
+      ? { proxy: { '/api': process.env.RELAY_API_PROXY } }
+      : {}),
   },
   preview: {
     port,

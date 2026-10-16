@@ -1,11 +1,15 @@
 import { Router, type IRouter } from "express";
 import {
+  agentsTable,
   ariaKeysTable,
   ariaManifestsTable,
+  checkpointsTable,
   db,
+  ledgerTable,
+  messagesTable,
   type AriaManifest,
 } from "@workspace/db";
-import { asc, desc } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
 import { currentAriaKey, currentManifest, platformStatus } from "../lib/aria";
 import { HttpError } from "../lib/http-error";
 import { config } from "../lib/config";
@@ -56,6 +60,45 @@ router.get("/aria/manifests", async (_req, res) => {
     currentManifest(),
   ]);
   res.json(all.map((m) => serializeManifest(m, current?.hash ?? null)));
+});
+
+// Aggregates only: safe to show anyone, reveals nothing about any agent.
+router.get("/stats", async (_req, res) => {
+  const [[agents], [messages], [ledger], [anchors]] = await Promise.all([
+    db
+      .select({
+        total: sql<number>`count(*)::int`,
+        active: sql<number>`count(*) filter (where ${agentsTable.status} = 'active')::int`,
+      })
+      .from(agentsTable),
+    db.select({ inTransit: sql<number>`count(*)::int` }).from(messagesTable),
+    db
+      .select({
+        entries: sql<number>`count(*)::int`,
+        lastEntryAt: sql<Date | null>`max(${ledgerTable.at})`,
+      })
+      .from(ledgerTable),
+    db
+      .select({
+        checkpoints: sql<number>`count(*)::int`,
+        bitcoinConfirmed: sql<number>`count(*) filter (where ${checkpointsTable.otsStatus} = 'confirmed')::int`,
+        latestBitcoinHeight: sql<
+          number | null
+        >`max(${checkpointsTable.otsBitcoinHeight})`,
+      })
+      .from(checkpointsTable),
+  ]);
+  res.json({
+    agents: { total: agents!.total, active: agents!.active },
+    messagesInTransit: messages!.inTransit,
+    ledger: {
+      entries: ledger!.entries,
+      lastEntryAt: ledger!.lastEntryAt
+        ? new Date(ledger!.lastEntryAt).toISOString()
+        : null,
+    },
+    anchoring: anchors!,
+  });
 });
 
 router.get("/status", async (_req, res) => {

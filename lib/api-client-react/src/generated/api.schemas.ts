@@ -226,6 +226,31 @@ export interface AriaKeyChain {
   keys: AriaKey[];
 }
 
+export type PlatformStatsAgents = {
+  total: number;
+  active: number;
+};
+
+export type PlatformStatsLedger = {
+  entries: number;
+  /** @nullable */
+  lastEntryAt: string | null;
+};
+
+export type PlatformStatsAnchoring = {
+  checkpoints: number;
+  bitcoinConfirmed: number;
+  /** @nullable */
+  latestBitcoinHeight: number | null;
+};
+
+export interface PlatformStats {
+  agents: PlatformStatsAgents;
+  messagesInTransit: number;
+  ledger: PlatformStatsLedger;
+  anchoring: PlatformStatsAnchoring;
+}
+
 export type PlatformStatusLedgerHead = {
   seq: number;
   hash: string;

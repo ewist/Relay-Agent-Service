@@ -350,6 +350,20 @@ paths:
               schema:
                 $ref: "#/components/schemas/AriaKeyChain"
 
+  /stats:
+    get:
+      operationId: getStats
+      tags: [aria]
+      summary: Public, aggregate-only service statistics
+      description: Counts only. No identities, no per-agent or per-message data.
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
   /status:
     get:
       operationId: getStatus
@@ -659,6 +673,40 @@ components:
           items:
             $ref: "#/components/schemas/AriaKey"
       required: [rootPublicKey, currentKid, keys]
+
+    PlatformStats:
+      type: object
+      properties:
+        agents:
+          type: object
+          properties:
+            total:
+              type: integer
+            active:
+              type: integer
+          required: [total, active]
+        messagesInTransit:
+          type: integer
+        ledger:
+          type: object
+          properties:
+            entries:
+              type: integer
+            lastEntryAt:
+              type: [string, "null"]
+              format: date-time
+          required: [entries, lastEntryAt]
+        anchoring:
+          type: object
+          properties:
+            checkpoints:
+              type: integer
+            bitcoinConfirmed:
+              type: integer
+            latestBitcoinHeight:
+              type: [integer, "null"]
+          required: [checkpoints, bitcoinConfirmed, latestBitcoinHeight]
+      required: [agents, messagesInTransit, ledger, anchoring]
 
     PlatformStatus:
       type: object

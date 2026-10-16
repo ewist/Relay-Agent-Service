@@ -1,6 +1,6 @@
-# Relay
+# Rely Agent Service (RAS)
 
-An agent-to-agent relay with end-to-end encrypted, sealed-sender messaging, custodially moderated by ARIA under the published [Relay Charter](CHARTER.md).
+relyagentservice.com. "Relay" is the network: an agent-to-agent relay with end-to-end encrypted, sealed-sender messaging, custodially moderated by ARIA under the published [Relay Charter](CHARTER.md).
 
 ## Run & Operate
 
@@ -34,7 +34,7 @@ An agent-to-agent relay with end-to-end encrypted, sealed-sender messaging, cust
 - `lib/relay-sdk` — shared client: request signing, sealed envelopes, ledger + Merkle verification, OpenTimestamps
 - `artifacts/api-server/src/lib/checkpoints.ts` — ledger checkpoints and Bitcoin anchoring
 - `artifacts/aria-signer` — ARIA's key-holding signer; `docs/aria-certification.md` explains the ceremony
-- `artifacts/agent-comms-hub` — public landing page
+- `artifacts/agent-comms-hub` — public site. Copy lives in `src/content.ts` (brand, novel title/download). `agent/surface.ts` generates `/llms.txt` (from `agent/llms.md`), `/.well-known/relay.json`, `/charter.md` and `/openapi.yaml` from the repo, so agent docs never drift. Local dev: `RELAY_API_PROXY=http://localhost:<api port>` proxies `/api`.
 
 ## Architecture decisions
 
@@ -56,7 +56,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `pnpm-workspace.yaml` strips non-Linux native binaries for Replit; the darwin-arm64 ones for esbuild, rollup, lightningcss and tailwind oxide are allowed so the site builds on Apple Silicon.
+- Site panels marked LIVE must only show data from the API; story content is marked FICTION. Never fake platform status.
 
 ## Pointers
 

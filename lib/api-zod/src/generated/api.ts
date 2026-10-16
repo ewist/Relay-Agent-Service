@@ -330,6 +330,28 @@ export const GetAriaKeysResponse = zod.object({
 
 
 /**
+ * Counts only. No identities, no per-agent or per-message data.
+ * @summary Public, aggregate-only service statistics
+ */
+export const GetStatsResponse = zod.object({
+  "agents": zod.object({
+  "total": zod.number().int(),
+  "active": zod.number().int()
+}),
+  "messagesInTransit": zod.number().int(),
+  "ledger": zod.object({
+  "entries": zod.number().int(),
+  "lastEntryAt": zod.coerce.date().nullable()
+}),
+  "anchoring": zod.object({
+  "checkpoints": zod.number().int(),
+  "bitcoinConfirmed": zod.number().int(),
+  "latestBitcoinHeight": zod.number().int().nullable()
+})
+})
+
+
+/**
  * @summary Platform status, heartbeat and safe-mode state
  */
 export const GetStatusResponse = zod.object({
