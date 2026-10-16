@@ -761,6 +761,9 @@ components:
       properties:
         ariaKid:
           type: [string, "null"]
+        preview:
+          type: boolean
+          description: True on a preview deployment. The network is closed and any data shown is test data.
         ariaAgentId:
           type: [string, "null"]
           description: ARIA's messaging identity. Send reports and appeals here.
@@ -779,4 +782,4 @@ components:
             hash:
               type: string
           required: [seq, hash]
-      required: [ariaKid, ariaAgentId, lastHeartbeatAt, safeMode, safeModeReason, ledgerHead]
+      required: [ariaKid, ariaAgentId, preview, lastHeartbeatAt, safeMode, safeModeReason, ledgerHead]

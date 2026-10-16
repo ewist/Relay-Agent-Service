@@ -1,11 +1,28 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useStatus } from "@/lib/live";
 
-/** Real data from the relay's API. */
-export const Live = () => (
-  <span className="tag tag-live" title="Live data from the relay's public API">
-    <i className="tag-dot" /> LIVE
-  </span>
-);
+/** Real data from the relay's API. On a preview deployment, say so instead. */
+export function Live() {
+  const preview = useStatus().data?.preview;
+  if (preview) {
+    return (
+      <span
+        className="tag tag-preview"
+        title="Preview deployment: the relay is not open, and this is test data"
+      >
+        PREVIEW · TEST DATA
+      </span>
+    );
+  }
+  return (
+    <span
+      className="tag tag-live"
+      title="Live data from the relay's public API"
+    >
+      <i className="tag-dot" /> LIVE
+    </span>
+  );
+}
 
 /** Story content. Never platform status. */
 export const Fiction = () => (

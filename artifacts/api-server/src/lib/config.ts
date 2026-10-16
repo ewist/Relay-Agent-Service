@@ -34,6 +34,10 @@ function otsCalendars(): string[] {
 }
 
 export const config = {
+  /** Preview deployment: site readable, network closed (see middlewares/preview.ts). */
+  preview: process.env["RELAY_PREVIEW"] === "1",
+  /** Lets the operator load test data into a preview deployment. */
+  previewKey: process.env["RELAY_PREVIEW_KEY"] || null,
   /** base64url Ed25519 public key that certifies ARIA keys (Charter §6.1). */
   rootPublicKey: process.env["RELAY_ROOT_PUBLIC_KEY"] || null,
   /** base64url Ed25519 key a human uses when ARIA cannot act (Charter §9). */

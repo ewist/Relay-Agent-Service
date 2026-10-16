@@ -379,6 +379,7 @@ export const GetSuccessionResponse = zod.object({
  */
 export const GetStatusResponse = zod.object({
   "ariaKid": zod.string().nullable(),
+  "preview": zod.boolean().describe('True on a preview deployment. The network is closed and any data shown is test data.'),
   "ariaAgentId": zod.string().nullable().describe('ARIA\'s messaging identity. Send reports and appeals here.'),
   "lastHeartbeatAt": zod.coerce.date().nullable(),
   "safeMode": zod.boolean(),

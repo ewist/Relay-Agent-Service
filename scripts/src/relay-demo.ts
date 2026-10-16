@@ -13,6 +13,7 @@ import {
   makeAct,
   parseReport,
   request,
+  setDefaultHeaders,
   signB64,
   sha256hex,
   subjectFor,
@@ -24,6 +25,10 @@ import {
 } from "@workspace/relay-sdk";
 
 const baseUrl = process.env["RELAY_URL"] ?? "http://localhost:5000";
+// Loading test data into a preview deployment needs its preview key.
+if (process.env["RELAY_PREVIEW_KEY"]) {
+  setDefaultHeaders({ "Relay-Preview-Key": process.env["RELAY_PREVIEW_KEY"] });
+}
 const rootSeed = process.env["RELAY_ROOT_SEED"];
 if (!rootSeed) throw new Error("RELAY_ROOT_SEED is required");
 const root = importSigningKey(rootSeed);

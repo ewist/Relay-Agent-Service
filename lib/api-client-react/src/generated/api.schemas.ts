@@ -279,6 +279,8 @@ export type PlatformStatusLedgerHead = {
 export interface PlatformStatus {
   /** @nullable */
   ariaKid: string | null;
+  /** True on a preview deployment. The network is closed and any data shown is test data. */
+  preview: boolean;
   /**
      * ARIA's messaging identity. Send reports and appeals here.
      * @nullable

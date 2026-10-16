@@ -1226,3 +1226,23 @@ body {
 .prose li::marker {
   color: var(--magenta);
 }
+
+/* Preview deployments */
+.tag-preview {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.preview-banner {
+  position: relative;
+  z-index: 11;
+  padding: 8px 16px;
+  text-align: center;
+  font: 18px/1.2 var(--term);
+  letter-spacing: 0.08em;
+  color: #000;
+  background: repeating-linear-gradient(-45deg, var(--amber) 0 18px, #ffd966 18px 36px);
+}
+.preview-banner strong {
+  font-family: var(--pixel);
+  font-size: 10px;
+}

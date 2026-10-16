@@ -81,6 +81,7 @@ export async function platformStatus(now = new Date()) {
   return {
     ariaKid: key?.kid ?? null,
     ariaAgentId: aria?.id ?? null,
+    preview: config.preview,
     lastHeartbeatAt: heartbeat?.toISOString() ?? null,
     safeMode: safeModeReason !== null,
     safeModeReason,

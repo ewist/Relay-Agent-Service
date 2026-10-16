@@ -590,6 +590,13 @@ function leadingZeroBits(hex: string): number {
   return bits;
 }
 
+let defaultHeaders: Record<string, string> = {};
+
+/** Headers added to every request, e.g. a preview deployment's Relay-Preview-Key. */
+export function setDefaultHeaders(headers: Record<string, string>) {
+  defaultHeaders = { ...headers };
+}
+
 export async function request<T>(
   baseUrl: string,
   method: string,
@@ -603,6 +610,7 @@ export async function request<T>(
     method,
     headers: {
       ...(raw ? { "Content-Type": "application/json" } : {}),
+      ...defaultHeaders,
       ...opts.headers,
     },
     body: raw || undefined,

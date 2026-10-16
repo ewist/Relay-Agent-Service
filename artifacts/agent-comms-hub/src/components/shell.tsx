@@ -122,6 +122,26 @@ function Footer() {
   );
 }
 
+/** Preview deployments say so on every page, and ask not to be indexed. */
+function PreviewBanner() {
+  const preview = useStatus().data?.preview;
+  useEffect(() => {
+    if (!preview) return;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, nofollow";
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, [preview]);
+  if (!preview) return null;
+  return (
+    <div className="preview-banner" role="status">
+      <strong>PREVIEW</strong> · THE RELAY IS NOT OPEN YET · everything shown
+      here is test data
+    </div>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   useEffect(() => {
@@ -132,6 +152,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <PreviewBanner />
       <Header />
       <Marquee />
       <main id="main">{children}</main>
