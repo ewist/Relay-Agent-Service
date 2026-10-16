@@ -7,9 +7,10 @@ import {
   db,
   ledgerTable,
   messagesTable,
+  successionTable,
   type AriaManifest,
 } from "@workspace/db";
-import { asc, desc, sql } from "drizzle-orm";
+import { asc, desc, inArray, sql } from "drizzle-orm";
 import { currentAriaKey, currentManifest, platformStatus } from "../lib/aria";
 import { HttpError } from "../lib/http-error";
 import { config } from "../lib/config";
@@ -23,6 +24,8 @@ router.get("/aria/keys", async (_req, res) => {
   ]);
   res.json({
     rootPublicKey: config.rootPublicKey,
+    emergencyPublicKey: config.emergencyPublicKey,
+    proprietorPublicKey: config.proprietorPublicKey,
     currentKid: current?.kid ?? null,
     keys: keys.map((k) => ({
       ...k,
@@ -98,6 +101,54 @@ router.get("/stats", async (_req, res) => {
         : null,
     },
     anchoring: anchors!,
+  });
+});
+
+// Charter §8.3: computed on read, so the switch works even if no process is
+// awake at the moment it trips.
+router.get("/succession", async (_req, res) => {
+  const [[statement], [checkin]] = await Promise.all([
+    db
+      .select()
+      .from(successionTable)
+      .orderBy(desc(successionTable.ledgerSeq))
+      .limit(1),
+    db
+      .select({ at: ledgerTable.at })
+      .from(ledgerTable)
+      .where(
+        inArray(ledgerTable.kind, [
+          "proprietor.checkin",
+          "proprietor.succession",
+        ]),
+      )
+      .orderBy(desc(ledgerTable.seq))
+      .limit(1),
+  ]);
+  if (!statement) {
+    res.json({
+      armed: false,
+      statementHash: null,
+      lastCheckinAt: checkin?.at.toISOString() ?? null,
+      dueAt: null,
+      releaseAt: null,
+      released: false,
+      statement: null,
+    });
+    return;
+  }
+  const last = checkin?.at ?? statement.committedAt;
+  const dueAt = new Date(last.getTime() + config.checkinIntervalMs);
+  const releaseAt = new Date(dueAt.getTime() + config.checkinGraceMs);
+  const released = Date.now() >= releaseAt.getTime();
+  res.json({
+    armed: true,
+    statementHash: statement.hash,
+    lastCheckinAt: last.toISOString(),
+    dueAt: dueAt.toISOString(),
+    releaseAt: releaseAt.toISOString(),
+    released,
+    statement: released ? statement.statement : null,
   });
 });
 

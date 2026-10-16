@@ -73,6 +73,12 @@ export function createSignerServer(signer: AriaSigner) {
         case "POST /rotate":
           result = await signer.rotate();
           break;
+        case "GET /handoff/offer":
+          result = signer.handoffOffer();
+          break;
+        case "POST /handoff":
+          result = await signer.handoff(body);
+          break;
         case "POST /messages": {
           const { to, body: text } = body;
           if (typeof to !== "string" || typeof text !== "string") {

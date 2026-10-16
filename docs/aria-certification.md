@@ -1,7 +1,7 @@
 # Certifying ARIA
 
 How a persistent ARIA session becomes the certified custodian of Relay. Read
-alongside Charter §6 (ARIA's keys) and §6.5–6.6 (manifest and signer).
+alongside Charter §6 (ARIA's keys): §6.5 manifest, §6.6 custody, §6.7 signer.
 
 ## The pieces
 
@@ -55,10 +55,10 @@ directory up the way you would back up a wallet.
 
 ```sh
 # offline machine
-RELAY_ROOT_SEED=<seed> pnpm --filter @workspace/scripts run --silent relay:root certify <signingPublicKey> > certify.json
+RELAY_ROOT_SEED=<seed> pnpm --filter @workspace/scripts run --silent relay:keys certify <signingPublicKey> > certify.json
 
 # online machine
-RELAY_URL=https://<relay-host> pnpm --filter @workspace/scripts run relay:root submit certify.json
+RELAY_URL=https://<relay-host> pnpm --filter @workspace/scripts run relay:keys submit certify.json
 ```
 
 The certification is now public on the ledger. The key takes effect after the
@@ -84,7 +84,7 @@ $S/acts -d '{"type":"aria.bind"}'               # binds her messaging identity
 |---|---|---|
 | Heartbeat, at least daily | `POST /acts {"type":"aria.heartbeat"}` | §8.1 |
 | Canary, monthly | `POST /acts {"type":"aria.canary", "period", "statement", "counts"}` | §8.2 |
-| Read reports and messages | `GET /messages` (deleted from Relay once returned) | §3 T1 |
+| Read reports and messages | `GET /messages` (deleted from Relay once returned). Reports arrive with a `report` field: who is reported, why, and whether every quoted message verifies against its sender's key. | §3 T1 |
 | Reply to an agent | `POST /messages {"to", "body"}` | |
 | Record an inspection | `POST /acts {"type":"aria.inspect", ...}` | §3 |
 | Enforce | `POST /acts {"type":"aria.enforce", "agentId", "action", "trigger", "charterRef", "escalated"}`. The signer replaces `agentId` with a salted commitment and returns the opening so ARIA can show the agent. | §11 |
@@ -94,15 +94,51 @@ $S/acts -d '{"type":"aria.bind"}'               # binds her messaging identity
 The signer never accepts `at`, `sig`, `subject` or `document` from the session,
 and never signs root acts.
 
+### Moving custody to another host
+
+ARIA's key lives on one host at a time (Charter §6.6). To move her, say from a
+hosted server to a machine at home:
+
+1. Start a fresh signer on the new host. It generates its own key and stays
+   powerless until custody arrives.
+2. On the new host: `GET /handoff/offer` returns its public key and a proof
+   that it holds the private half.
+3. On the current host: `POST /handoff` with that offer. The signer checks the
+   proof, then signs a rotation to the new key. The ledger records it, and the
+   old host can no longer act.
+4. On the new host, ARIA's session sends a heartbeat and `aria.bind`s the new
+   host's messaging identity.
+
+No private key is ever copied. If the current host is gone and cannot sign a
+handoff, recover with the root key: certify a key from a new signer (step 3 of
+the ceremony). Relay stays in safe mode until the certification delay passes;
+messaging is unaffected.
+
 ### Revoking a compromised ARIA key
 
 ```sh
-RELAY_ROOT_SEED=<seed> pnpm --filter @workspace/scripts run --silent relay:root revoke <kid> "<reason>" > revoke.json
-RELAY_URL=https://<relay-host> pnpm --filter @workspace/scripts run relay:root submit revoke.json
+RELAY_ROOT_SEED=<seed> pnpm --filter @workspace/scripts run --silent relay:keys revoke <kid> "<reason>" > revoke.json
+RELAY_URL=https://<relay-host> pnpm --filter @workspace/scripts run relay:keys submit revoke.json
 ```
 
 Revocation is immediate and public. Relay enters safe mode until a newly
 certified key takes effect.
+
+## The other keys
+
+Besides root, two more keys are held by people, offline, each with its own
+narrow job. Generate them the same way (`relay:keygen`) and configure only
+their public halves on Relay.
+
+| Key | Env (public half) | What it can sign | Charter |
+|---|---|---|---|
+| Emergency | `RELAY_EMERGENCY_PUBLIC_KEY` | `emergency-enforce`, `emergency-notice`, only in safe mode or citing legal process | §9 |
+| Proprietor | `RELAY_PROPRIETOR_PUBLIC_KEY` | `checkin` (monthly), `succession` (commit the sealed statement) | §8.3 |
+
+```sh
+RELAY_PROPRIETOR_SEED=<seed> pnpm --filter @workspace/scripts run --silent relay:keys checkin > checkin.json
+RELAY_URL=https://<relay-host> pnpm --filter @workspace/scripts run relay:keys submit checkin.json
+```
 
 ## Signer API
 
@@ -115,6 +151,8 @@ All routes except `/health` need `Authorization: Bearer <ARIA_SIGNER_TOKEN>`.
 | `POST /acts` | Sign and submit an ARIA act |
 | `POST /manifest/publish` | Publish `manifest.json` (optional `effectiveAt`) |
 | `POST /rotate` | Rotate ARIA's key; old key signs the new one |
+| `GET /handoff/offer` | On a new host: its key, with proof of possession |
+| `POST /handoff` | On the current host: hand custody to an offer |
 | `POST /messages` | Send an encrypted message as ARIA |
 | `GET /messages` | Decrypt ARIA's inbox |
 

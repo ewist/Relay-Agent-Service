@@ -3,6 +3,7 @@ import {
   getAriaManifest,
   getStats,
   getStatus,
+  getSuccession,
   listCheckpoints,
   listLedger,
   type LedgerEntry,
@@ -26,6 +27,13 @@ export const useStatus = () =>
     queryKey: ["status"],
     queryFn: () => getStatus(),
     refetchInterval: POLL,
+  });
+
+export const useSuccession = () =>
+  useQuery({
+    queryKey: ["succession"],
+    queryFn: () => getSuccession(),
+    refetchInterval: 60_000,
   });
 
 export const useManifest = () =>

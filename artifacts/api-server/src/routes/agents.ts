@@ -15,18 +15,11 @@ import {
   verifyEd25519,
 } from "../lib/crypto";
 import { HttpError } from "../lib/http-error";
-import { take } from "../lib/rate-limit";
+import { addressKey, claimNonce, take } from "../lib/rate-limit";
 
 const router: IRouter = Router();
 
-// Challenges are stateless (HMAC-signed). Used ones are remembered until they expire.
-const usedChallenges = new Map<string, number>();
-
-export function sweepUsedChallenges(): void {
-  const now = Date.now();
-  for (const [c, exp] of usedChallenges)
-    if (exp < now) usedChallenges.delete(c);
-}
+// Challenges are stateless (HMAC-signed); used ones are recorded as nonces until they expire.
 
 function challengeMac(body: string): string {
   return b64url.encode(
@@ -46,8 +39,6 @@ function checkChallenge(challenge: string): number {
   }
   const expiresAt = Number(exp);
   if (!(expiresAt > Date.now())) throw new HttpError(400, "Challenge expired");
-  if (usedChallenges.has(challenge))
-    throw new HttpError(400, "Challenge already used");
   return expiresAt;
 }
 
@@ -65,8 +56,8 @@ router.get("/agents/challenge", (_req, res) => {
 });
 
 router.post("/agents", async (req, res) => {
-  // The address is used only for this in-memory counter and never stored.
-  if (!take(`register:${req.ip}`, 20))
+  // The address is reduced to a keyed hash and forgotten when the window closes.
+  if (!(await take(addressKey("register", req.ip), 20)))
     throw new HttpError(429, "Too many registrations; try later");
 
   const body = RegisterAgentBody.parse(req.body);
@@ -94,7 +85,9 @@ router.post("/agents", async (req, res) => {
     );
   }
 
-  usedChallenges.set(body.challenge, expiresAt);
+  if (!(await claimNonce(`challenge:${body.challenge}`, new Date(expiresAt)))) {
+    throw new HttpError(400, "Challenge already used");
+  }
 
   const [agent] = await db
     .insert(agentsTable)

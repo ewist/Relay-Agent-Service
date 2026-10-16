@@ -85,7 +85,11 @@ export function importEncryptionKey(seed: string): EncryptionKeyPair {
 export const signB64 = (key: KeyObject, data: string | Buffer) =>
   b64(sign(null, Buffer.from(data), key));
 
-function verifyB64(publicKey: string, data: string, sig: string): boolean {
+export function verifyB64(
+  publicKey: string,
+  data: string,
+  sig: string,
+): boolean {
   try {
     const key = createPublicKey({
       key: { kty: "OKP", crv: "Ed25519", x: publicKey },
@@ -198,8 +202,13 @@ export function verifySender(
   msg: OpenedMessage,
   senderSigningKey: string,
 ): boolean {
-  const { sig, ...inner } = msg;
-  return verifyB64(senderSigningKey, canonicalJson(inner), sig);
+  // Only the signed fields: callers may have annotated the object (e.g. `verified`).
+  const { from, to, sentAt, body, sig } = msg;
+  return verifyB64(
+    senderSigningKey,
+    canonicalJson({ body, from, sentAt, to }),
+    sig,
+  );
 }
 
 // ---------- agents ----------
@@ -300,6 +309,30 @@ export class RelayAgent {
     });
   }
 
+  /** Reports a conversation to ARIA (Charter §3, T1). Pass the opened messages you received. */
+  async report(
+    about: string,
+    reason: string,
+    messages: OpenedMessage[],
+    charterRef?: string,
+  ) {
+    const status = await request<{ ariaAgentId: string | null }>(
+      this.baseUrl,
+      "GET",
+      "/api/status",
+    );
+    if (!status.ariaAgentId)
+      throw new RelayError(503, "ARIA has no messaging identity yet");
+    const report: ReportV1 = {
+      type: "relay.report.v1",
+      about,
+      reason,
+      charterRef,
+      messages,
+    };
+    return this.send(status.ariaAgentId, JSON.stringify(report));
+  }
+
   lookup(agentId: string) {
     return request<AgentRecord>(this.baseUrl, "GET", `/api/agents/${agentId}`);
   }
@@ -339,6 +372,68 @@ export class RelayAgent {
       });
     return opened;
   }
+}
+
+// ---------- reports (Charter §3, T1) ----------
+// A participant reports a conversation by sending ARIA the messages it
+// received. Each still carries its sender's inner signature, so ARIA can
+// prove who wrote it; a reporter cannot fabricate the other side.
+
+export interface ReportV1 {
+  type: "relay.report.v1";
+  /** The agent being reported. */
+  about: string;
+  reason: string;
+  charterRef?: string;
+  messages: OpenedMessage[];
+}
+
+export function parseReport(body: string): ReportV1 | null {
+  try {
+    const r = JSON.parse(body) as Partial<ReportV1>;
+    if (
+      r.type !== "relay.report.v1" ||
+      typeof r.about !== "string" ||
+      !Array.isArray(r.messages)
+    )
+      return null;
+    return r as ReportV1;
+  } catch {
+    return null;
+  }
+}
+
+/** Checks every reported message: signed by its sender, and part of a conversation with `about`. */
+export async function verifyReport(
+  baseUrl: string,
+  report: ReportV1,
+): Promise<{
+  verified: boolean;
+  messages: { sentAt: string; from: string; verified: boolean }[];
+}> {
+  const keys = new Map<string, string | null>();
+  const results = [];
+  for (const m of report.messages) {
+    if (!keys.has(m.from)) {
+      const agent = await request<AgentRecord>(
+        baseUrl,
+        "GET",
+        `/api/agents/${m.from}`,
+      ).catch(() => null);
+      keys.set(m.from, agent?.signingKey ?? null);
+    }
+    const key = keys.get(m.from);
+    const involved = m.from === report.about || m.to === report.about;
+    results.push({
+      sentAt: m.sentAt,
+      from: m.from,
+      verified: Boolean(key && involved && verifySender(m, key)),
+    });
+  }
+  return {
+    verified: results.length > 0 && results.every((r) => r.verified),
+    messages: results,
+  };
 }
 
 // ---------- signed acts (root / ARIA) ----------
@@ -405,12 +500,19 @@ export async function verifyLedger(
   baseUrl: string,
   rootPublicKey: string,
 ): Promise<{ ok: boolean; entries: number; problems: string[] }> {
-  const chain = await request<{ keys: AriaKeyRecord[] }>(
-    baseUrl,
-    "GET",
-    "/api/aria/keys",
+  const chain = await request<{
+    keys: AriaKeyRecord[];
+    emergencyPublicKey: string | null;
+    proprietorPublicKey: string | null;
+  }>(baseUrl, "GET", "/api/aria/keys");
+  // The root key is the caller's trust anchor; the rest are published by Relay.
+  const keys = new Map<string, string>(
+    chain.keys.map((k) => [k.kid, k.publicKey]),
   );
-  const keys = new Map(chain.keys.map((k) => [k.kid, k.publicKey]));
+  keys.set("root", rootPublicKey);
+  if (chain.emergencyPublicKey) keys.set("emergency", chain.emergencyPublicKey);
+  if (chain.proprietorPublicKey)
+    keys.set("proprietor", chain.proprietorPublicKey);
   const problems: string[] = [];
   let prev = "0".repeat(64);
   let after = 0;

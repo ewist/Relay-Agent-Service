@@ -26,6 +26,10 @@ export interface AriaKeyChain {
   /** @nullable */
   rootPublicKey: string | null;
   /** @nullable */
+  emergencyPublicKey: string | null;
+  /** @nullable */
+  proprietorPublicKey: string | null;
+  /** @nullable */
   currentKid: string | null;
   keys: AriaKey[];
 }

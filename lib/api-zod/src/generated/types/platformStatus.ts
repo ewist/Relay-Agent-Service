@@ -25,6 +25,11 @@ import type { PlatformStatusLedgerHead } from './platformStatusLedgerHead';
 export interface PlatformStatus {
   /** @nullable */
   ariaKid: string | null;
+  /**
+     * ARIA's messaging identity. Send reports and appeals here.
+     * @nullable
+     */
+  ariaAgentId: string | null;
   /** @nullable */
   lastHeartbeatAt: Date | null;
   safeMode: boolean;

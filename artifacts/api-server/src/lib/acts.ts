@@ -3,6 +3,7 @@ import {
   ariaKeysTable,
   ariaManifestsTable,
   ledgerTable,
+  successionTable,
   type AgentStatus,
 } from "@workspace/db";
 import { and, eq, isNull } from "drizzle-orm";
@@ -40,6 +41,46 @@ const payloads = {
       at,
       kid: z.string().max(64),
       reason: z.string().max(500),
+    })
+    .strict(),
+  // Emergency key (Charter §9): only in safe mode, or under legal process.
+  "emergency.enforce": z
+    .object({
+      type: z.literal("emergency.enforce"),
+      at,
+      subject: z.string().regex(/^[0-9a-f]{64}$/),
+      action: z.enum([
+        "notice",
+        "throttle",
+        "quarantine",
+        "suspend",
+        "remove",
+        "restore",
+      ]),
+      basis: z.enum(["safe-mode", "legal-process"]),
+      reference: z.string().max(500).optional(),
+      charterRef,
+      note,
+    })
+    .strict(),
+  "emergency.notice": z
+    .object({
+      type: z.literal("emergency.notice"),
+      at,
+      basis: z.enum(["safe-mode", "legal-process"]),
+      reference: z.string().max(500).optional(),
+      statement: z.string().max(2000),
+    })
+    .strict(),
+  // Proprietor (Charter §8.3)
+  "proprietor.checkin": z
+    .object({ type: z.literal("proprietor.checkin"), at })
+    .strict(),
+  "proprietor.succession": z
+    .object({
+      type: z.literal("proprietor.succession"),
+      at,
+      statementHash: z.string().regex(/^[0-9a-f]{64}$/),
     })
     .strict(),
   // ARIA acts
@@ -130,7 +171,22 @@ export const ManifestDocument = z
     exposes: z.record(z.unknown()).optional(),
   })
   .strict();
-const ROOT_ACTS = new Set<ActType>(["aria.certify", "aria.revoke"]);
+// Who must sign each act. Anything not listed is ARIA's.
+const AUTHORITY: Partial<Record<ActType, "root" | "emergency" | "proprietor">> =
+  {
+    "aria.certify": "root",
+    "aria.revoke": "root",
+    "emergency.enforce": "emergency",
+    "emergency.notice": "emergency",
+    "proprietor.checkin": "proprietor",
+    "proprietor.succession": "proprietor",
+  };
+
+const AUTHORITY_KEYS = {
+  root: () => config.rootPublicKey,
+  emergency: () => config.emergencyPublicKey,
+  proprietor: () => config.proprietorPublicKey,
+};
 // Administrative acts are frozen in safe mode until ARIA sends a heartbeat (Charter §8.1).
 const FROZEN_IN_SAFE_MODE = new Set<ActType>([
   "aria.bind",
@@ -176,12 +232,31 @@ export async function submitAct({
   return db.transaction(async (tx) => {
     // Who signed it?
     let signer: string;
-    if (ROOT_ACTS.has(actType)) {
-      if (!config.rootPublicKey)
-        throw new HttpError(503, "Root key is not configured");
-      if (!verifyEd25519(config.rootPublicKey, message, sig))
-        throw new HttpError(401, "Not signed by the root key");
-      signer = "root";
+    const authority = AUTHORITY[actType];
+    if (authority) {
+      const key = AUTHORITY_KEYS[authority]();
+      if (!key)
+        throw new HttpError(503, `The ${authority} key is not configured`);
+      if (!verifyEd25519(key, message, sig)) {
+        throw new HttpError(401, `Not signed by the ${authority} key`);
+      }
+      signer = authority;
+      if (authority === "emergency") {
+        // A human may act without ARIA only when ARIA cannot, or the law requires it.
+        const basis = raw["basis"];
+        if (basis === "safe-mode" && !(await platformStatus()).safeMode) {
+          throw new HttpError(
+            409,
+            "ARIA is online; the emergency key may only act in safe mode",
+          );
+        }
+        if (basis === "legal-process" && !raw["reference"]) {
+          throw new HttpError(
+            400,
+            "Acting under legal process requires a reference",
+          );
+        }
+      }
     } else {
       const key = await currentAriaKey(tx);
       if (!key) throw new HttpError(401, "No certified ARIA key is in effect");
@@ -295,34 +370,42 @@ export async function submitAct({
           .where(eq(agentsTable.id, target.id));
         break;
       }
-      case "aria.enforce": {
-        // The ledger carries only a commitment to the agent, never its id (Charter §7).
-        if (!subject)
-          throw new HttpError(400, "aria.enforce requires a subject opening");
-        if (
-          sha256hex(`${subject.agentId}:${subject.salt}`) !== payload.subject
-        ) {
+      case "aria.enforce":
+      case "emergency.enforce":
+        await applyEnforcement(tx, payload.subject, payload.action, subject);
+        break;
+      case "proprietor.succession": {
+        if (document === undefined) {
           throw new HttpError(
             400,
-            "Subject opening does not match payload.subject",
+            "proprietor.succession requires the statement as document",
           );
         }
-        const [target] = await tx
-          .select()
-          .from(agentsTable)
-          .where(eq(agentsTable.id, subject.agentId));
-        if (!target) throw new HttpError(404, "No such agent");
-        if (target.role === "aria")
-          throw new HttpError(400, "ARIA cannot enforce against herself");
-        if (target.status === "revoked")
-          throw new HttpError(409, "Removal is permanent");
-        const status = ENFORCEMENT_STATUS[payload.action];
-        if (status)
-          await tx
-            .update(agentsTable)
-            .set({ status })
-            .where(eq(agentsTable.id, target.id));
-        break;
+        if (sha256hex(document) !== payload.statementHash) {
+          throw new HttpError(
+            400,
+            "document does not match payload.statementHash",
+          );
+        }
+        const [existing] = await tx
+          .select({ hash: successionTable.hash })
+          .from(successionTable)
+          .where(eq(successionTable.hash, payload.statementHash));
+        if (existing)
+          throw new HttpError(409, "That statement is already committed");
+        const entry = await appendEntry(tx, {
+          kind: actType,
+          payload: raw,
+          signer,
+          sig,
+        });
+        await tx.insert(successionTable).values({
+          hash: payload.statementHash,
+          statement: document,
+          ledgerSeq: entry.seq,
+          committedAt: now,
+        });
+        return entry;
       }
       case "aria.manifest": {
         if (document === undefined) {
@@ -356,6 +439,12 @@ export async function submitAct({
             `Manifest changes need ${config.manifestNoticeMs / 3_600_000}h notice; effectiveAt is too early`,
           );
         }
+        const [published] = await tx
+          .select({ hash: ariaManifestsTable.hash })
+          .from(ariaManifestsTable)
+          .where(eq(ariaManifestsTable.hash, payload.manifestHash));
+        if (published)
+          throw new HttpError(409, "That manifest is already published");
         const entry = await appendEntry(tx, {
           kind: actType,
           payload: raw,
@@ -371,6 +460,8 @@ export async function submitAct({
         });
         return entry;
       }
+      case "emergency.notice":
+      case "proprietor.checkin":
       case "aria.heartbeat":
       case "aria.inspect":
       case "aria.canary":
@@ -379,4 +470,38 @@ export async function submitAct({
 
     return appendEntry(tx, { kind: actType, payload: raw, signer, sig });
   });
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// The ledger carries only a commitment to the agent, never its id (Charter §7).
+async function applyEnforcement(
+  tx: Tx,
+  commitment: string,
+  action: string,
+  subject: SubmittedAct["subject"],
+) {
+  if (!subject)
+    throw new HttpError(400, "Enforcement requires a subject opening");
+  if (sha256hex(`${subject.agentId}:${subject.salt}`) !== commitment) {
+    throw new HttpError(400, "Subject opening does not match payload.subject");
+  }
+  const [target] = await tx
+    .select()
+    .from(agentsTable)
+    .where(eq(agentsTable.id, subject.agentId));
+  if (!target) throw new HttpError(404, "No such agent");
+  if (target.role === "aria")
+    throw new HttpError(
+      400,
+      "The custodian's own identity cannot be enforced against",
+    );
+  if (target.status === "revoked")
+    throw new HttpError(409, "Removal is permanent");
+  const status = ENFORCEMENT_STATUS[action];
+  if (status)
+    await tx
+      .update(agentsTable)
+      .set({ status })
+      .where(eq(agentsTable.id, target.id));
 }

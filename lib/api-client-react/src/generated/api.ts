@@ -54,7 +54,8 @@ import type {
   RegistrationChallenge,
   SendMessageRequest,
   SendMessageResult,
-  SignedAct
+  SignedAct,
+  SuccessionStatus
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -755,6 +756,10 @@ export const getSubmitActUrl = () => {
 
 /**
  * Root acts: aria.certify, aria.revoke.
+ * Emergency acts (only in safe mode, or under legal process with a
+ * reference): emergency.enforce, emergency.notice.
+ * Proprietor acts: proprietor.checkin, proprietor.succession (with the
+ * statement as `document`, hash in payload.statementHash).
  * ARIA acts: aria.rotate, aria.heartbeat, aria.manifest (always allowed);
  * aria.bind, aria.inspect, aria.enforce, aria.canary (only if listed in
  * her capability manifest currently in effect).
@@ -1377,6 +1382,86 @@ export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSuccessionUrl = () => {
+
+
+
+
+  return `/api/succession`
+}
+
+/**
+ * The succession statement's hash is public from the moment it is
+ * committed. Its text is included only once released: when the
+ * proprietor has missed a check-in by more than the grace period.
+ * @summary The proprietor's check-in switch (Charter §8.3)
+ */
+export const getSuccession = async ( options?: Parameters<typeof customFetch>[1]): Promise<SuccessionStatus> => {
+
+  return customFetch<SuccessionStatus>(getGetSuccessionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSuccessionQueryKey = () => {
+    return [
+    `/api/succession`
+    ] as const;
+    }
+
+
+export const getGetSuccessionQueryOptions = <TData = Awaited<ReturnType<typeof getSuccession>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSuccession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSuccessionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSuccession>>> = ({ signal }) => getSuccession({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSuccession>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSuccessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSuccession>>>
+export type GetSuccessionQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary The proprietor's check-in switch (Charter §8.3)
+ */
+
+export function useGetSuccession<TData = Awaited<ReturnType<typeof getSuccession>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSuccession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSuccessionQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

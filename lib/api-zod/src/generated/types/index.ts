@@ -57,3 +57,4 @@ export * from './sendMessageResult';
 export * from './signedAct';
 export * from './signedActPayload';
 export * from './signedActSubject';
+export * from './successionStatus';

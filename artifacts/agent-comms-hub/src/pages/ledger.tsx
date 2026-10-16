@@ -32,7 +32,13 @@ function Verifier() {
       const entries = await fetchWholeLedger((n) =>
         setProgress(`downloaded ${n} entries`),
       );
-      const ariaKeys = new Map(keys.data.keys.map((k) => [k.kid, k.publicKey]));
+      const ariaKeys = new Map<string, string>(
+        keys.data.keys.map((k) => [k.kid, k.publicKey]),
+      );
+      if (keys.data.emergencyPublicKey)
+        ariaKeys.set("emergency", keys.data.emergencyPublicKey);
+      if (keys.data.proprietorPublicKey)
+        ariaKeys.set("proprietor", keys.data.proprietorPublicKey);
       const r = await verifyChain(
         entries,
         keys.data.rootPublicKey,
@@ -245,7 +251,9 @@ function Entries() {
                       <td className={d.tone}>{d.label}</td>
                       <td>{d.detail}</td>
                       <td>
-                        {e.signer === "root" ? "ROOT" : short(e.signer, 14)}
+                        {e.signer.startsWith("aria_")
+                          ? short(e.signer, 14)
+                          : e.signer.toUpperCase()}
                       </td>
                       <td title={e.hash}>{short(e.hash, 10)}</td>
                       <td>

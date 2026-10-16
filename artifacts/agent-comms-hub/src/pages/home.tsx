@@ -3,7 +3,7 @@ import { LedgerFeed } from "@/components/ledger-feed";
 import { Fiction, Live, Odometer, Typed, useNow, Win } from "@/components/bits";
 import { BRAND, NOVEL } from "@/content";
 import { ago, short } from "@/lib/format";
-import { useManifest, useStats, useStatus } from "@/lib/live";
+import { useManifest, useStats, useStatus, useSuccession } from "@/lib/live";
 
 function Hero() {
   return (
@@ -33,6 +33,43 @@ function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+function until(iso: string, now: number): string {
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return "overdue";
+  const d = Math.floor(ms / 86_400_000);
+  return d >= 1 ? `in ${d}d` : `in ${Math.ceil(ms / 3_600_000)}h`;
+}
+
+/** The proprietor's dead man's switch (Charter §8.3). */
+function SwitchRows({ now }: { now: number }) {
+  const sw = useSuccession().data;
+  if (!sw) return null;
+  if (!sw.armed) {
+    return (
+      <>
+        <dt>proprietor</dt>
+        <dd className="dim">switch not armed yet</dd>
+      </>
+    );
+  }
+  return (
+    <>
+      <dt>proprietor</dt>
+      <dd className={sw.released ? "red" : "lime"}>
+        {sw.released
+          ? "SILENT · statement released"
+          : `checked in ${ago(sw.lastCheckinAt, now)} · due ${until(sw.dueAt!, now)}`}
+      </dd>
+      {sw.released && sw.statement && (
+        <>
+          <dt>statement</dt>
+          <dd className="amber">{sw.statement}</dd>
+        </>
+      )}
+    </>
   );
 }
 
@@ -70,6 +107,7 @@ function StatusConsole() {
             <dd>
               #{s.ledgerHead.seq} · {short(s.ledgerHead.hash, 16)}
             </dd>
+            <SwitchRows now={now} />
             {s.safeModeReason && (
               <>
                 <dt>why</dt>

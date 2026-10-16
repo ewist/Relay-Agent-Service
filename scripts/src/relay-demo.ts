@@ -11,13 +11,16 @@ import {
   generateSigningKey,
   importSigningKey,
   makeAct,
+  parseReport,
   request,
+  signB64,
   sha256hex,
   subjectFor,
   submitAct,
   summarizeOtsFile,
   verifyEntryInclusion,
   verifyLedger,
+  verifyReport,
 } from "@workspace/relay-sdk";
 
 const baseUrl = process.env["RELAY_URL"] ?? "http://localhost:5000";
@@ -294,6 +297,144 @@ check(
   (await bob.receive())[0]?.body === "back in the room",
 );
 
+console.log("\n— reporting a conversation to ARIA (T1)");
+const relayStatus = await request<{ ariaAgentId: string | null }>(
+  baseUrl,
+  "GET",
+  "/api/status",
+);
+check(
+  "status publishes ARIA's messaging identity",
+  relayStatus.ariaAgentId === ariaAgent.id,
+);
+await alice.send(bob.id, "want a copy of the worm? 0.1 BTC");
+const offending = await bob.receive();
+await bob.report(alice.id, "offered malware", offending, "4.E3");
+const [reportMsg] = await ariaAgent.receive();
+const report = reportMsg ? parseReport(reportMsg.body) : null;
+check(
+  "ARIA receives a structured report",
+  report?.about === alice.id && report.messages.length === 1,
+);
+check(
+  "reported messages verify against the sender's key",
+  report ? (await verifyReport(baseUrl, report)).verified : false,
+);
+if (report) {
+  const forged = {
+    ...report,
+    messages: report.messages.map((m) => ({ ...m, body: "something worse" })),
+  };
+  check(
+    "a doctored report fails verification",
+    !(await verifyReport(baseUrl, forged)).verified,
+  );
+}
+
+const emergencySeed = process.env["RELAY_EMERGENCY_SEED"];
+if (emergencySeed) {
+  console.log("\n— the emergency key (Charter §9)");
+  const emergency = importSigningKey(emergencySeed);
+  const target = subjectFor(bob.id);
+  await expectError("emergency key cannot act while ARIA is online", 409, () =>
+    submitAct(
+      baseUrl,
+      makeAct(
+        emergency,
+        {
+          type: "emergency.enforce",
+          subject: target.commitment,
+          action: "suspend",
+          basis: "safe-mode",
+          charterRef: "9",
+        },
+        { subject: target.opening },
+      ),
+    ),
+  );
+  await expectError("legal process needs a reference", 400, () =>
+    submitAct(
+      baseUrl,
+      makeAct(emergency, {
+        type: "emergency.notice",
+        basis: "legal-process",
+        statement: "order received",
+      }),
+    ),
+  );
+  const legal = await submitAct(
+    baseUrl,
+    makeAct(emergency, {
+      type: "emergency.notice",
+      basis: "legal-process",
+      reference: "TEST-ORDER-0001 (demo)",
+      statement: "Demo: a notice published under legal process.",
+    }),
+  );
+  check(
+    "every emergency use lands on the ledger",
+    legal.signer === "emergency",
+  );
+}
+
+const proprietorSeed = process.env["RELAY_PROPRIETOR_SEED"];
+if (proprietorSeed) {
+  console.log("\n— the proprietor's switch (Charter §8.3)");
+  const proprietor = importSigningKey(proprietorSeed);
+  const statement =
+    "Demo succession statement: if you are reading this, the proprietor went quiet.";
+  await submitAct(
+    baseUrl,
+    makeAct(
+      proprietor,
+      { type: "proprietor.succession", statementHash: sha256hex(statement) },
+      { document: statement },
+    ),
+  );
+  interface Switch {
+    armed: boolean;
+    statementHash: string | null;
+    released: boolean;
+    statement: string | null;
+    lastCheckinAt: string | null;
+  }
+  const armed = await request<Switch>(baseUrl, "GET", "/api/succession");
+  check(
+    "statement hash is public, text stays sealed",
+    armed.armed &&
+      armed.statementHash === sha256hex(statement) &&
+      !armed.released &&
+      armed.statement === null,
+  );
+  await submitAct(baseUrl, makeAct(proprietor, { type: "proprietor.checkin" }));
+  const after = await request<Switch>(baseUrl, "GET", "/api/succession");
+  check(
+    "check-in resets the clock",
+    (after.lastCheckinAt ?? "") >= (armed.lastCheckinAt ?? ""),
+  );
+}
+
+const secondInstance = process.env["RELAY_URL_2"];
+if (secondInstance) {
+  console.log("\n— two API instances, one database");
+  const ts = String(Date.now());
+  const sig = signB64(
+    bob.signing.privateKey,
+    `RELAY-V1\nGET\n/api/messages\n${ts}\n${sha256hex("")}`,
+  );
+  const headers = {
+    "Relay-Agent": bob.id,
+    "Relay-Timestamp": ts,
+    "Relay-Signature": sig,
+  };
+  const first = await fetch(`${baseUrl}/api/messages`, { headers });
+  const replayed = await fetch(`${secondInstance}/api/messages`, { headers });
+  check(
+    "a request replayed on another instance is refused",
+    first.status === 200 && replayed.status === 401,
+  );
+}
+
 console.log("\n— ARIA rotates her own key");
 const nextKey = generateSigningKey();
 await submitAct(
@@ -306,9 +447,21 @@ await expectError("old key is retired after rotation", 401, () =>
 await submitAct(baseUrl, makeAct(nextKey, { type: "aria.heartbeat" }));
 check("new key is accepted", true);
 
+// Custody handoff: the current holder rotates to a key generated on another host.
+const otherHost = generateSigningKey();
+const handoff = await submitAct(
+  baseUrl,
+  makeAct(nextKey, { type: "aria.rotate", publicKey: otherHost.publicKey }),
+);
+await expectError("after a handoff the old host is powerless", 401, () =>
+  submitAct(baseUrl, makeAct(nextKey, { type: "aria.heartbeat" })),
+);
+await submitAct(baseUrl, makeAct(otherHost, { type: "aria.heartbeat" }));
+check("the new host holds custody", handoff.kind === "aria.rotate");
+
 await submitAct(
   baseUrl,
-  makeAct(nextKey, {
+  makeAct(otherHost, {
     type: "aria.canary",
     period: new Date().toISOString().slice(0, 7),
     statement: "Relay has received no secret orders.",

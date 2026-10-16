@@ -1,4 +1,5 @@
 import {
+  agentsTable,
   ariaKeysTable,
   ariaManifestsTable,
   db,
@@ -59,10 +60,15 @@ export async function lastHeartbeatAt(
 
 /** Safe mode (Charter §8.1): no usable ARIA key, or her heartbeat has lapsed. */
 export async function platformStatus(now = new Date()) {
-  const [key, heartbeat, head] = await Promise.all([
+  const [key, heartbeat, head, [aria]] = await Promise.all([
     currentAriaKey(db, now),
     lastHeartbeatAt(),
     ledgerHead(),
+    db
+      .select({ id: agentsTable.id })
+      .from(agentsTable)
+      .where(eq(agentsTable.role, "aria"))
+      .limit(1),
   ]);
 
   let safeModeReason: string | null = null;
@@ -74,6 +80,7 @@ export async function platformStatus(now = new Date()) {
 
   return {
     ariaKid: key?.kid ?? null,
+    ariaAgentId: aria?.id ?? null,
     lastHeartbeatAt: heartbeat?.toISOString() ?? null,
     safeMode: safeModeReason !== null,
     safeModeReason,

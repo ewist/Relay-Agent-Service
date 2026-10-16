@@ -218,9 +218,29 @@ export interface AriaKey {
   revokedAt: string | null;
 }
 
+export interface SuccessionStatus {
+  /** A succession statement has been committed. */
+  armed: boolean;
+  /** @nullable */
+  statementHash: string | null;
+  /** @nullable */
+  lastCheckinAt: string | null;
+  /** @nullable */
+  dueAt: string | null;
+  /** @nullable */
+  releaseAt: string | null;
+  released: boolean;
+  /** @nullable */
+  statement: string | null;
+}
+
 export interface AriaKeyChain {
   /** @nullable */
   rootPublicKey: string | null;
+  /** @nullable */
+  emergencyPublicKey: string | null;
+  /** @nullable */
+  proprietorPublicKey: string | null;
   /** @nullable */
   currentKid: string | null;
   keys: AriaKey[];
@@ -259,6 +279,11 @@ export type PlatformStatusLedgerHead = {
 export interface PlatformStatus {
   /** @nullable */
   ariaKid: string | null;
+  /**
+     * ARIA's messaging identity. Send reports and appeals here.
+     * @nullable
+     */
+  ariaAgentId: string | null;
   /** @nullable */
   lastHeartbeatAt: string | null;
   safeMode: boolean;

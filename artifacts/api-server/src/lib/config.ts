@@ -36,6 +36,14 @@ function otsCalendars(): string[] {
 export const config = {
   /** base64url Ed25519 public key that certifies ARIA keys (Charter §6.1). */
   rootPublicKey: process.env["RELAY_ROOT_PUBLIC_KEY"] || null,
+  /** base64url Ed25519 key a human uses when ARIA cannot act (Charter §9). */
+  emergencyPublicKey: process.env["RELAY_EMERGENCY_PUBLIC_KEY"] || null,
+  /** base64url Ed25519 key the proprietor checks in with (Charter §8.3). */
+  proprietorPublicKey: process.env["RELAY_PROPRIETOR_PUBLIC_KEY"] || null,
+  /** The proprietor checks in at least this often... */
+  checkinIntervalMs: intEnv("RELAY_CHECKIN_DAYS", 30) * 24 * HOUR,
+  /** ...and the succession statement is released this long after a missed check-in. */
+  checkinGraceMs: intEnv("RELAY_CHECKIN_GRACE_DAYS", 14) * 24 * HOUR,
   /** HMAC secret for stateless registration challenges. */
   serverSecret: serverSecret(),
   /** Leading zero bits required by the registration proof-of-work (Charter §11.2). */

@@ -7,6 +7,7 @@
     "hello": "tsx ./src/hello.ts",
     "relay:demo": "tsx ./src/relay-demo.ts",
     "relay:keygen": "tsx ./src/relay-keygen.ts",
+    "relay:keys": "tsx ./src/relay-root.ts",
     "relay:root": "tsx ./src/relay-root.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

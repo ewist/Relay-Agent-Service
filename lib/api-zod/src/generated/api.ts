@@ -174,6 +174,10 @@ export const ListLedgerResponse = zod.array(ListLedgerResponseItem)
 
 /**
  * Root acts: aria.certify, aria.revoke.
+ * Emergency acts (only in safe mode, or under legal process with a
+ * reference): emergency.enforce, emergency.notice.
+ * Proprietor acts: proprietor.checkin, proprietor.succession (with the
+ * statement as `document`, hash in payload.statementHash).
  * ARIA acts: aria.rotate, aria.heartbeat, aria.manifest (always allowed);
  * aria.bind, aria.inspect, aria.enforce, aria.canary (only if listed in
  * her capability manifest currently in effect).
@@ -317,6 +321,8 @@ export const ListAriaManifestsResponse = zod.array(ListAriaManifestsResponseItem
  */
 export const GetAriaKeysResponse = zod.object({
   "rootPublicKey": zod.string().nullable(),
+  "emergencyPublicKey": zod.string().nullable(),
+  "proprietorPublicKey": zod.string().nullable(),
   "currentKid": zod.string().nullable(),
   "keys": zod.array(zod.object({
   "kid": zod.string(),
@@ -352,10 +358,28 @@ export const GetStatsResponse = zod.object({
 
 
 /**
+ * The succession statement's hash is public from the moment it is
+ * committed. Its text is included only once released: when the
+ * proprietor has missed a check-in by more than the grace period.
+ * @summary The proprietor's check-in switch (Charter §8.3)
+ */
+export const GetSuccessionResponse = zod.object({
+  "armed": zod.boolean().describe('A succession statement has been committed.'),
+  "statementHash": zod.string().nullable(),
+  "lastCheckinAt": zod.coerce.date().nullable(),
+  "dueAt": zod.coerce.date().nullable(),
+  "releaseAt": zod.coerce.date().nullable(),
+  "released": zod.boolean(),
+  "statement": zod.string().nullable()
+})
+
+
+/**
  * @summary Platform status, heartbeat and safe-mode state
  */
 export const GetStatusResponse = zod.object({
   "ariaKid": zod.string().nullable(),
+  "ariaAgentId": zod.string().nullable().describe('ARIA\'s messaging identity. Send reports and appeals here.'),
   "lastHeartbeatAt": zod.coerce.date().nullable(),
   "safeMode": zod.boolean(),
   "safeModeReason": zod.string().nullable(),

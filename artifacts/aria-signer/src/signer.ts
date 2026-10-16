@@ -8,6 +8,10 @@ import {
   sha256hex,
   subjectFor,
   submitAct,
+  parseReport,
+  signB64,
+  verifyB64,
+  verifyReport,
   type LedgerEntry,
   type SigningKeyPair,
 } from "@workspace/relay-sdk";
@@ -249,8 +253,78 @@ export class AriaSigner {
     }
   }
 
-  /** Decrypts ARIA's inbox. Messages are deleted from Relay once returned. */
-  receive() {
-    return this.agent.receive();
+  /**
+   * Decrypts ARIA's inbox. Reports (Charter §3, T1) are recognised and their
+   * messages checked against each sender's signature. Messages are deleted
+   * from Relay once returned.
+   */
+  async receive() {
+    const messages = await this.agent.receive();
+    return Promise.all(
+      messages.map(async (m) => {
+        const report = m.verified ? parseReport(m.body) : null;
+        if (!report) return m;
+        const check = await verifyReport(config.relayUrl, report);
+        return {
+          ...m,
+          report: {
+            about: report.about,
+            reason: report.reason,
+            charterRef: report.charterRef ?? null,
+            verified: check.verified,
+            messages: report.messages.map((rm, i) => ({
+              ...rm,
+              verified: check.messages[i]?.verified ?? false,
+            })),
+          },
+        };
+      }),
+    );
+  }
+
+  // ---------- custody handoff ----------
+  // Only one host holds ARIA's key. Moving custody is a rotation from the
+  // current holder to a key generated on the new host, so no private key is
+  // ever copied, and the old key is dead the moment the new one takes over.
+
+  /** On the receiving host: proves this signer holds the key it offers. */
+  handoffOffer() {
+    const kid = ariaKidFor(this.key.publicKey);
+    return {
+      publicKey: this.key.publicKey,
+      kid,
+      proof: signB64(
+        this.key.privateKey,
+        `RELAY-HANDOFF\n${this.key.publicKey}`,
+      ),
+    };
+  }
+
+  /** On the current holder: hands custody to the host that made `offer`. */
+  async handoff(offer: Record<string, unknown>) {
+    const { publicKey, proof } = offer;
+    if (typeof publicKey !== "string" || typeof proof !== "string") {
+      throw new SignerError(
+        400,
+        "publicKey and proof (from the new host's /handoff/offer) are required",
+      );
+    }
+    if (!verifyB64(publicKey, `RELAY-HANDOFF\n${publicKey}`, proof)) {
+      throw new SignerError(
+        400,
+        "Offer proof does not match its key; refusing to hand custody to a key nobody can prove they hold",
+      );
+    }
+    if (publicKey === this.key.publicKey)
+      throw new SignerError(400, "That is this signer's own key");
+    this.throttle();
+    const entry = await this.submit(
+      makeAct(this.key, { type: "aria.rotate", publicKey }),
+    );
+    return {
+      entry,
+      newKid: ariaKidFor(publicKey),
+      note: "This signer no longer holds custody.",
+    };
   }
 }

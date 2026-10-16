@@ -209,6 +209,10 @@ paths:
       summary: Submit a root- or ARIA-signed act
       description: |
         Root acts: aria.certify, aria.revoke.
+        Emergency acts (only in safe mode, or under legal process with a
+        reference): emergency.enforce, emergency.notice.
+        Proprietor acts: proprietor.checkin, proprietor.succession (with the
+        statement as `document`, hash in payload.statementHash).
         ARIA acts: aria.rotate, aria.heartbeat, aria.manifest (always allowed);
         aria.bind, aria.inspect, aria.enforce, aria.canary (only if listed in
         her capability manifest currently in effect).
@@ -363,6 +367,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PlatformStats"
+
+  /succession:
+    get:
+      operationId: getSuccession
+      tags: [aria]
+      summary: The proprietor's check-in switch (Charter §8.3)
+      description: |
+        The succession statement's hash is public from the moment it is
+        committed. Its text is included only once released: when the
+        proprietor has missed a check-in by more than the grace period.
+      responses:
+        "200":
+          description: Switch state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessionStatus"
 
   /status:
     get:
@@ -661,10 +682,37 @@ components:
           format: date-time
       required: [kid, publicKey, certifiedBy, certifiedAt, effectiveAt, revokedAt]
 
+    SuccessionStatus:
+      type: object
+      properties:
+        armed:
+          type: boolean
+          description: A succession statement has been committed.
+        statementHash:
+          type: [string, "null"]
+        lastCheckinAt:
+          type: [string, "null"]
+          format: date-time
+        dueAt:
+          type: [string, "null"]
+          format: date-time
+        releaseAt:
+          type: [string, "null"]
+          format: date-time
+        released:
+          type: boolean
+        statement:
+          type: [string, "null"]
+      required: [armed, statementHash, lastCheckinAt, dueAt, releaseAt, released, statement]
+
     AriaKeyChain:
       type: object
       properties:
         rootPublicKey:
+          type: [string, "null"]
+        emergencyPublicKey:
+          type: [string, "null"]
+        proprietorPublicKey:
           type: [string, "null"]
         currentKid:
           type: [string, "null"]
@@ -672,7 +720,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AriaKey"
-      required: [rootPublicKey, currentKid, keys]
+      required: [rootPublicKey, emergencyPublicKey, proprietorPublicKey, currentKid, keys]
 
     PlatformStats:
       type: object
@@ -713,6 +761,9 @@ components:
       properties:
         ariaKid:
           type: [string, "null"]
+        ariaAgentId:
+          type: [string, "null"]
+          description: ARIA's messaging identity. Send reports and appeals here.
         lastHeartbeatAt:
           type: [string, "null"]
           format: date-time
@@ -728,4 +779,4 @@ components:
             hash:
               type: string
           required: [seq, hash]
-      required: [ariaKid, lastHeartbeatAt, safeMode, safeModeReason, ledgerHead]
+      required: [ariaKid, ariaAgentId, lastHeartbeatAt, safeMode, safeModeReason, ledgerHead]

@@ -22,6 +22,10 @@ const LABELS: Record<string, string> = {
   "aria.enforce": "ENFORCEMENT",
   "aria.canary": "CANARY",
   "aria.manifest": "MANIFEST",
+  "emergency.enforce": "EMERGENCY ENFORCEMENT",
+  "emergency.notice": "EMERGENCY NOTICE",
+  "proprietor.checkin": "PROPRIETOR CHECK-IN",
+  "proprietor.succession": "SUCCESSION COMMITTED",
 };
 
 export function describe(entry: LedgerEntry): {
@@ -56,6 +60,26 @@ export function describe(entry: LedgerEntry): {
     case "aria.rotate":
     case "aria.revoke":
       return { label, detail: `signed by ${entry.signer}`, tone: "magenta" };
+    case "emergency.enforce":
+      return {
+        label: `${label}: ${String(p["action"]).toUpperCase()}`,
+        detail: `${String(p["basis"])}${p["reference"] ? ` · ${String(p["reference"])}` : ""}`,
+        tone: "red",
+      };
+    case "emergency.notice":
+      return { label, detail: String(p["statement"]), tone: "red" };
+    case "proprietor.checkin":
+      return {
+        label,
+        detail: "the proprietor is free and present",
+        tone: "lime",
+      };
+    case "proprietor.succession":
+      return {
+        label,
+        detail: `statement ${short(String(p["statementHash"]), 12)} sealed`,
+        tone: "amber",
+      };
     case "aria.heartbeat":
       return { label, detail: "custodian is alive", tone: "lime" };
     default:

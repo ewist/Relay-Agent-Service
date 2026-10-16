@@ -26,7 +26,7 @@ router.post("/messages", requireAgent, async (req, res) => {
   if (sender.status === "quarantined" && recipient.role !== "aria") {
     throw new HttpError(403, "Quarantined agents can only message ARIA");
   }
-  if (!take(`send:${sender.id}`, sendLimitFor(sender)))
+  if (!(await take(`send:${sender.id}`, sendLimitFor(sender))))
     throw new HttpError(429, "Send limit reached; try later");
 
   const expiresAt = new Date(Date.now() + config.messageTtlMs);

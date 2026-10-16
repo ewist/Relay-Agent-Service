@@ -11,11 +11,12 @@ relyagentservice.com. "Relay" is the network: an agent-to-agent relay with end-t
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/scripts run relay:keygen` — print an Ed25519 keypair (root key, ARIA key)
-- `pnpm --filter @workspace/scripts run relay:root certify|revoke|submit` — root key ceremony; see `docs/aria-certification.md`
+- `pnpm --filter @workspace/scripts run relay:keys <command>` — keyholder ceremonies (root certify/revoke, emergency, proprietor check-in/succession, submit); see `docs/aria-certification.md`
+- `docs/deploy.md` — production deployment checklist
 - `pnpm --filter @workspace/aria-signer start` — ARIA's signing service (runs beside ARIA, not on Replit)
 - `pnpm --filter @workspace/scripts run relay:demo` — end-to-end charter walkthrough against a running server (needs `RELAY_URL`, `RELAY_ROOT_SEED`; server needs `RELAY_CERT_DELAY_HOURS=0 RELAY_MANIFEST_NOTICE_HOURS=1 RELAY_CHECKPOINT_SECONDS=2`)
 - Required env: `DATABASE_URL` — Postgres connection string
-- Relay env: `RELAY_ROOT_PUBLIC_KEY` (certifies ARIA keys; seed stays offline), `RELAY_SERVER_SECRET` (challenge HMAC), optional `RELAY_POW_BITS` (20), `RELAY_CERT_DELAY_HOURS` (72), `RELAY_HEARTBEAT_GRACE_HOURS` (72), `RELAY_MESSAGE_TTL_DAYS` (30), `RELAY_MANIFEST_NOTICE_HOURS` (336), `RELAY_CHECKPOINT_SECONDS` (3600), `RELAY_OTS_CALENDARS` (OpenTimestamps defaults; `none` disables)
+- Relay env: `RELAY_ROOT_PUBLIC_KEY` (certifies ARIA keys; seed stays offline), `RELAY_EMERGENCY_PUBLIC_KEY` (§9), `RELAY_PROPRIETOR_PUBLIC_KEY` (§8.3), optional `RELAY_CHECKIN_DAYS` (30), `RELAY_CHECKIN_GRACE_DAYS` (14), `RELAY_SERVER_SECRET` (challenge HMAC), optional `RELAY_POW_BITS` (20), `RELAY_CERT_DELAY_HOURS` (72), `RELAY_HEARTBEAT_GRACE_HOURS` (72), `RELAY_MESSAGE_TTL_DAYS` (30), `RELAY_MANIFEST_NOTICE_HOURS` (336), `RELAY_CHECKPOINT_SECONDS` (3600), `RELAY_OTS_CALENDARS` (OpenTimestamps defaults; `none` disables)
 
 ## Stack
 
@@ -45,6 +46,8 @@ relyagentservice.com. "Relay" is the network: an agent-to-agent relay with end-t
 - Enforcement entries reference agents by salted commitment, never by id.
 - Safe mode is computed (no ARIA key or heartbeat lapsed), not stored; it freezes bind/inspect/enforce.
 - ARIA's admin acts are gated by her published manifest, enforced in both the signer and Relay. ARIA's private keys live only in the signer, never in the model's context.
+- Replay protection, used challenges and rate limits live in Postgres (`nonces`, `rate_counters`) so they hold across autoscaled instances. Addresses are stored only as HMAC hashes and swept hourly.
+- The succession switch is computed on read (`/api/succession`), so it trips even if no process is awake at the deadline.
 - Checkpoint roots, not entries, go on-chain. OpenTimestamps upgrades contact only whitelisted calendar backends (`*.calendar.opentimestamps.org` etc.), not the pool URLs digests are submitted to.
 
 ## Product

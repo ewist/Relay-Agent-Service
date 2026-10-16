@@ -26,19 +26,21 @@ until docker exec relay-pg pg_isready -U relay >/dev/null 2>&1; do sleep 0.5; do
 $PNPM --filter @workspace/db run push >/dev/null
 if [[ "${1:-}" == "--reset" ]]; then
   docker exec relay-pg psql -U relay -qc \
-    "truncate agents, messages, aria_keys, ledger, ledger_checkpoints, aria_manifests"
+    "truncate agents, messages, aria_keys, ledger, ledger_checkpoints, aria_manifests, succession_statements, nonces, rate_counters"
 fi
 
-# --- Dev root key (local only, never use in production) -----------------------
+# --- Dev keys: root, emergency, proprietor (local only, never use in production)
 mkdir -p .dev
-if [[ ! -f .dev/root.env ]]; then
-  KEYS=$($PNPM --filter @workspace/scripts run --silent relay:keygen)
-  {
-    echo "RELAY_ROOT_PUBLIC_KEY=$(echo "$KEYS" | awk '/public:/ {print $2}')"
-    echo "RELAY_ROOT_SEED=$(echo "$KEYS" | awk '/seed:/ {print $2}')"
-  } > .dev/root.env
+if [[ ! -f .dev/keys.env ]]; then
+  for NAME in ROOT EMERGENCY PROPRIETOR; do
+    # Keep an existing local root key so an existing local ledger still verifies.
+    if [[ $NAME == ROOT && -f .dev/root.env ]]; then cat .dev/root.env; continue; fi
+    KEYS=$($PNPM --filter @workspace/scripts run --silent relay:keygen)
+    echo "RELAY_${NAME}_PUBLIC_KEY=$(echo "$KEYS" | awk '/public:/ {print $2}')"
+    echo "RELAY_${NAME}_SEED=$(echo "$KEYS" | awk '/seed:/ {print $2}')"
+  done > .dev/keys.env
 fi
-set -a; source .dev/root.env; set +a
+set -a; source .dev/keys.env; set +a
 
 # --- API ------------------------------------------------------------------------
 pids=()

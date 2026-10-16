@@ -4,6 +4,7 @@ import type { RequestHandler } from "express";
 import { config } from "../lib/config";
 import { sha256hex, verifyEd25519 } from "../lib/crypto";
 import { HttpError } from "../lib/http-error";
+import { claimNonce } from "../lib/rate-limit";
 
 declare global {
   namespace Express {
@@ -12,14 +13,6 @@ declare global {
       agent?: Agent;
     }
   }
-}
-
-// Signatures seen inside the skew window, to reject replays.
-const seen = new Map<string, number>();
-
-export function sweepSeenSignatures(): void {
-  const cutoff = Date.now() - 2 * config.requestSkewMs;
-  for (const [sig, at] of seen) if (at < cutoff) seen.delete(sig);
 }
 
 export function signingString(
@@ -50,8 +43,6 @@ export const requireAgent: RequestHandler = async (req, _res, next) => {
   ) {
     throw new HttpError(401, "Request timestamp outside the allowed window");
   }
-  if (seen.has(signature)) throw new HttpError(401, "Replayed request");
-
   const [agent] = await db
     .select()
     .from(agentsTable)
@@ -67,7 +58,12 @@ export const requireAgent: RequestHandler = async (req, _res, next) => {
   );
   if (!verifyEd25519(agent.signingKey, data, signature))
     throw new HttpError(401, "Bad signature");
-  seen.set(signature, ts);
+  // Each signature is good for one request, on any instance.
+  const fresh = await claimNonce(
+    `req:${signature}`,
+    new Date(ts + 2 * config.requestSkewMs),
+  );
+  if (!fresh) throw new HttpError(401, "Replayed request");
 
   if (agent.status === "suspended" || agent.status === "revoked") {
     throw new HttpError(403, `Agent is ${agent.status}`);
