@@ -11,6 +11,7 @@ import {
   fetchWholeLedger,
   useAriaKeys,
   useCheckpoints,
+  useStats,
   useStatus,
 } from "@/lib/live";
 import { verifyChain, verifyInclusion, type ChainResult } from "@/lib/verify";
@@ -103,15 +104,23 @@ function Verifier() {
   );
 }
 
+const EXPLORERS: Record<number, string> = {
+  8453: "https://basescan.org",
+  84532: "https://sepolia.basescan.org",
+};
+
 function Checkpoints() {
   const cps = useCheckpoints();
+  const base = useStats().data?.anchoring.base ?? null;
+  const explorer = base ? EXPLORERS[base.chainId] : undefined;
   return (
     <Win title="ANCHORS.DAT" badge={<Live />}>
       <p>
         Every hour, new entries are sealed into a checkpoint: one fingerprint (a
         Merkle root) that commits to all of them. That fingerprint is stamped
-        onto Bitcoin through OpenTimestamps. Once it confirms, the history it
-        covers cannot be rewritten by anyone.
+        onto Bitcoin through OpenTimestamps
+        {base ? " and written to a contract on Base" : ""}. Once it confirms,
+        the history it covers cannot be rewritten by anyone.
       </p>
       {!cps.data ? (
         <p className="term-line dim">acquiring signal…</p>
@@ -126,6 +135,7 @@ function Checkpoints() {
                 <th>entries</th>
                 <th>merkle root</th>
                 <th>bitcoin</th>
+                {base && <th>base</th>}
                 <th>proof</th>
               </tr>
             </thead>
@@ -146,6 +156,28 @@ function Checkpoints() {
                         ? "pending (a few hours)"
                         : "queued"}
                   </td>
+                  {base && (
+                    <td className={c.baseBlock ? "lime" : "amber"}>
+                      {c.baseBlock && c.baseTxHash ? (
+                        explorer ? (
+                          <a
+                            href={`${explorer}/tx/${c.baseTxHash}`}
+                            className="link-neon"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            block {c.baseBlock}
+                          </a>
+                        ) : (
+                          `block ${c.baseBlock}`
+                        )
+                      ) : c.baseTxHash ? (
+                        "sent"
+                      ) : (
+                        "queued"
+                      )}
+                    </td>
+                  )}
                   <td>
                     {c.otsStatus !== "unsubmitted" ? (
                       <a
@@ -168,6 +200,25 @@ function Checkpoints() {
         Check a proof yourself with the official client:{" "}
         <code>ots info relay-checkpoint-….ots</code>
       </p>
+      {base && (
+        <p className="term-line dim small">
+          Base contract{" "}
+          {explorer ? (
+            <a
+              href={`${explorer}/address/${base.contract}`}
+              className="link-neon"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {short(base.contract, 12)}
+            </a>
+          ) : (
+            <code>{short(base.contract, 12)}</code>
+          )}
+          : call <code>anchoredAt(0x&lt;root&gt;)</code> to see when any root
+          landed.
+        </p>
+      )}
     </Win>
   );
 }

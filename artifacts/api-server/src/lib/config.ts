@@ -33,6 +33,25 @@ function otsCalendars(): string[] {
     .filter(Boolean);
 }
 
+// Base anchoring is on only when both the anchoring key and the contract are
+// set. The key is a low-value hot key: it can add roots to the anchor
+// contract and nothing else (Charter §7.1).
+function base() {
+  const key = process.env["RELAY_BASE_KEY"];
+  const contract = process.env["RELAY_BASE_CONTRACT"];
+  if (!key || !contract) return null;
+  if (!/^0x[0-9a-fA-F]{64}$/.test(key))
+    throw new Error("RELAY_BASE_KEY must be a 0x-prefixed 32-byte hex key");
+  if (!/^0x[0-9a-fA-F]{40}$/.test(contract))
+    throw new Error("RELAY_BASE_CONTRACT must be a 0x-prefixed address");
+  return {
+    key: key as `0x${string}`,
+    contract: contract as `0x${string}`,
+    chainId: intEnv("RELAY_BASE_CHAIN_ID", 8453),
+    rpcUrl: process.env["RELAY_BASE_RPC_URL"] || "https://mainnet.base.org",
+  };
+}
+
 export const config = {
   /** Preview deployment: site readable, network closed (see middlewares/preview.ts). */
   preview: process.env["RELAY_PREVIEW"] === "1",
@@ -65,6 +84,8 @@ export const config = {
   checkpointIntervalMs: intEnv("RELAY_CHECKPOINT_SECONDS", 60 * 60) * 1000,
   /** OpenTimestamps calendars; set RELAY_OTS_CALENDARS=none to disable Bitcoin anchoring. */
   otsCalendars: otsCalendars(),
+  /** Base (Ethereum L2) anchoring; null when not configured. */
+  base: base(),
   /** Allowed clock skew for signed requests. */
   requestSkewMs: 60 * 1000,
   /** Allowed clock skew for signed ledger acts. */

@@ -88,7 +88,10 @@ function descriptor(charter: string) {
       ledger: "/api/ledger",
       checkpoints: "/api/ledger/checkpoints",
       inclusionProof: "/api/ledger/{seq}/proof",
-      anchors: ["bitcoin (OpenTimestamps)", "base (planned)"],
+      anchors: [
+        "bitcoin (OpenTimestamps, .ots per checkpoint)",
+        "base (RelayAnchor contract; chain, address and anchorer in /api/stats anchoring.base; anchoredAt(root) returns a unix time)",
+      ],
     },
   };
 }

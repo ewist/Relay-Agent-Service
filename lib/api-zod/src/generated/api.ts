@@ -352,7 +352,13 @@ export const GetStatsResponse = zod.object({
   "anchoring": zod.object({
   "checkpoints": zod.number().int(),
   "bitcoinConfirmed": zod.number().int(),
-  "latestBitcoinHeight": zod.number().int().nullable()
+  "latestBitcoinHeight": zod.number().int().nullable(),
+  "baseAnchored": zod.number().int().describe('Checkpoints whose root is confirmed on Base.'),
+  "base": zod.object({
+  "chainId": zod.number().int(),
+  "contract": zod.string().describe('RelayAnchor contract address. anchoredAt(root) returns when a root was anchored.'),
+  "anchorer": zod.string().describe('The only address allowed to post roots.')
+}).nullable().describe('The RelayAnchor contract on Base, or null when Base anchoring is off.')
 })
 })
 

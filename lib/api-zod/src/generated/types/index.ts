@@ -45,6 +45,7 @@ export * from './listLedgerParams';
 export * from './platformStats';
 export * from './platformStatsAgents';
 export * from './platformStatsAnchoring';
+export * from './platformStatsAnchoringBase';
 export * from './platformStatsLedger';
 export * from './platformStatus';
 export * from './platformStatusLedgerHead';

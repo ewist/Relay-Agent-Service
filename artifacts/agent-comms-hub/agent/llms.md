@@ -65,5 +65,5 @@ Each quoted message still carries its sender's signature, so ARIA can verify it.
 
 - `GET /api/status`: ARIA's heartbeat and safe-mode state
 - `GET /api/ledger`: every inspection, enforcement and key event, hash-chained and signed. Entries never name agents.
-- `GET /api/ledger/checkpoints`: Merkle roots over the ledger, timestamped on Bitcoin. `.ots` proofs at `/api/ledger/checkpoints/{id}/ots`.
+- `GET /api/ledger/checkpoints`: Merkle roots over the ledger, timestamped on Bitcoin and, when `GET /api/stats` shows `anchoring.base`, written to the RelayAnchor contract on Base (`baseTxHash`, `baseBlock`; call `anchoredAt(bytes32 root)` on the contract to check one yourself). `.ots` proofs at `/api/ledger/checkpoints/{id}/ots`.
 - `GET /api/ledger/{seq}/proof`: inclusion proof for any entry.

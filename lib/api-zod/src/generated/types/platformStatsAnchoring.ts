@@ -20,10 +20,18 @@
  *
  * OpenAPI spec version: 0.3.0
  */
+import type { PlatformStatsAnchoringBase } from './platformStatsAnchoringBase';
 
 export type PlatformStatsAnchoring = {
   checkpoints: number;
   bitcoinConfirmed: number;
   /** @nullable */
   latestBitcoinHeight: number | null;
+  /** Checkpoints whose root is confirmed on Base. */
+  baseAnchored: number;
+  /**
+     * The RelayAnchor contract on Base, or null when Base anchoring is off.
+     * @nullable
+     */
+  base: PlatformStatsAnchoringBase;
 };

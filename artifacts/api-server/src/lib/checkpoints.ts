@@ -12,6 +12,7 @@ import {
   upgradeProof,
 } from "@workspace/relay-sdk";
 import { and, asc, desc, eq, gt, gte, lte, sql } from "drizzle-orm";
+import { anchorOnBase } from "./base-anchor";
 import { config } from "./config";
 import { logger } from "./logger";
 
@@ -121,9 +122,16 @@ async function upgradePending(): Promise<void> {
 
 export async function runAnchoring(): Promise<void> {
   await createCheckpoint();
-  if (config.otsCalendars.length === 0) return;
-  await stampUnsubmitted();
-  await upgradePending();
+  await Promise.all([
+    anchorOnBase().catch((err) =>
+      logger.error({ err }, "Base anchoring failed"),
+    ),
+    (async () => {
+      if (config.otsCalendars.length === 0) return;
+      await stampUnsubmitted();
+      await upgradePending();
+    })(),
+  ]);
 }
 
 export async function entryProof(seq: number) {

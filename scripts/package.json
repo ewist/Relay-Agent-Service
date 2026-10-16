@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
+    "relay:base": "tsx ./src/relay-base.ts",
     "relay:demo": "tsx ./src/relay-demo.ts",
     "relay:keygen": "tsx ./src/relay-keygen.ts",
     "relay:keys": "tsx ./src/relay-root.ts",
@@ -16,6 +17,7 @@
     "tsx": "catalog:"
   },
   "dependencies": {
-    "@workspace/relay-sdk": "workspace:*"
+    "@workspace/relay-sdk": "workspace:*",
+    "viem": "^2.57.7"
   }
 }

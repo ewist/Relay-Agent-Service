@@ -12,6 +12,7 @@ import {
 } from "@workspace/db";
 import { asc, desc, inArray, sql } from "drizzle-orm";
 import { currentAriaKey, currentManifest, platformStatus } from "../lib/aria";
+import { baseAnchorInfo } from "../lib/base-anchor";
 import { HttpError } from "../lib/http-error";
 import { config } from "../lib/config";
 
@@ -88,6 +89,7 @@ router.get("/stats", async (_req, res) => {
         latestBitcoinHeight: sql<
           number | null
         >`max(${checkpointsTable.otsBitcoinHeight})`,
+        baseAnchored: sql<number>`count(${checkpointsTable.baseBlock})::int`,
       })
       .from(checkpointsTable),
   ]);
@@ -100,7 +102,7 @@ router.get("/stats", async (_req, res) => {
         ? new Date(ledger!.lastEntryAt).toISOString()
         : null,
     },
-    anchoring: anchors!,
+    anchoring: { ...anchors!, base: baseAnchorInfo() },
   });
 });
 

@@ -257,11 +257,30 @@ export type PlatformStatsLedger = {
   lastEntryAt: string | null;
 };
 
+/**
+ * The RelayAnchor contract on Base, or null when Base anchoring is off.
+ * @nullable
+ */
+export type PlatformStatsAnchoringBase = {
+  chainId: number;
+  /** RelayAnchor contract address. anchoredAt(root) returns when a root was anchored. */
+  contract: string;
+  /** The only address allowed to post roots. */
+  anchorer: string;
+} | null;
+
 export type PlatformStatsAnchoring = {
   checkpoints: number;
   bitcoinConfirmed: number;
   /** @nullable */
   latestBitcoinHeight: number | null;
+  /** Checkpoints whose root is confirmed on Base. */
+  baseAnchored: number;
+  /**
+     * The RelayAnchor contract on Base, or null when Base anchoring is off.
+     * @nullable
+     */
+  base: PlatformStatsAnchoringBase;
 };
 
 export interface PlatformStats {

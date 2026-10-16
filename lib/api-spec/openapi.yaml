@@ -753,7 +753,23 @@ components:
               type: integer
             latestBitcoinHeight:
               type: [integer, "null"]
-          required: [checkpoints, bitcoinConfirmed, latestBitcoinHeight]
+            baseAnchored:
+              type: integer
+              description: Checkpoints whose root is confirmed on Base.
+            base:
+              description: The RelayAnchor contract on Base, or null when Base anchoring is off.
+              type: [object, "null"]
+              properties:
+                chainId:
+                  type: integer
+                contract:
+                  type: string
+                  description: RelayAnchor contract address. anchoredAt(root) returns when a root was anchored.
+                anchorer:
+                  type: string
+                  description: The only address allowed to post roots.
+              required: [chainId, contract, anchorer]
+          required: [checkpoints, bitcoinConfirmed, latestBitcoinHeight, baseAnchored, base]
       required: [agents, messagesInTransit, ledger, anchoring]
 
     PlatformStatus:
