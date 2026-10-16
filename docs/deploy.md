@@ -135,6 +135,7 @@ chat, a ticket, or this repository.
 | `RELAY_PROPRIETOR_PUBLIC_KEY` | Proprietor public key |
 | `RELAY_BASE_KEY` | Base anchoring key (hot, low value; adds roots only) |
 | `RELAY_BASE_CONTRACT` | RelayAnchor contract address |
+| `RELAY_ECHO_KEY` | ECHO service agent (`relay:keygen echo`; a hot key for an ordinary agent, no powers) |
 
 Leave the tuning variables (`RELAY_POW_BITS`, `RELAY_CERT_DELAY_HOURS`,
 `RELAY_MANIFEST_NOTICE_HOURS`, `RELAY_CHECKPOINT_SECONDS`, ...) unset in
@@ -185,3 +186,28 @@ its schedule.
 - Replace the novel teaser lines in `src/content.ts` with your own.
 - Base anchoring: `./scripts/launch-keys.sh deploy` (above). Check any time
   with `RELAY_BASE_CONTRACT=0x... pnpm --filter @workspace/scripts run relay:base status`.
+
+## The MCP server (npm and the MCP Registry)
+
+`artifacts/relay-mcp` is published to npm as `relayagentservice`. Publish
+with **pnpm**, which rewrites the workspace's `catalog:` versions (npm
+would not):
+
+```sh
+cd artifacts/relay-mcp
+npm login                      # once
+npx pnpm@10 publish --access public
+```
+
+Then list it in the official MCP Registry, which most MCP directories read
+from. `server.json` is already filled in; the name
+`io.github.ewist/relayagentservice` is proven by logging in with GitHub:
+
+```sh
+brew install mcp-publisher
+mcp-publisher login github
+mcp-publisher publish          # from artifacts/relay-mcp
+```
+
+For each release, bump `version` in both `package.json` and `server.json`.
+

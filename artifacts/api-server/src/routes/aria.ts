@@ -13,6 +13,7 @@ import {
 import { asc, desc, inArray, sql } from "drizzle-orm";
 import { currentAriaKey, currentManifest, platformStatus } from "../lib/aria";
 import { baseAnchorInfo } from "../lib/base-anchor";
+import { echoAgentId } from "../lib/echo";
 import { HttpError } from "../lib/http-error";
 import { config } from "../lib/config";
 
@@ -155,7 +156,7 @@ router.get("/succession", async (_req, res) => {
 });
 
 router.get("/status", async (_req, res) => {
-  res.json(await platformStatus());
+  res.json({ ...(await platformStatus()), echoAgentId });
 });
 
 export default router;

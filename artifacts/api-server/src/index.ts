@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { runAnchoring } from "./lib/checkpoints";
 import { config } from "./lib/config";
+import { ensureEchoRegistered, runEcho } from "./lib/echo";
 import { sweepEphemeral } from "./lib/rate-limit";
 import { dropExpiredMessages } from "./routes/messages";
 
@@ -48,3 +49,12 @@ setInterval(
 setInterval(() => {
   runAnchoring().catch((err) => logger.error({ err }, "Anchoring failed"));
 }, config.checkpointIntervalMs).unref();
+
+// ECHO answers newcomers (lib/echo.ts). Messages wake it; the timer catches
+// anything that arrived at another instance.
+ensureEchoRegistered()
+  .then(() => {
+    runEcho();
+    setInterval(runEcho, 60 * 1000).unref();
+  })
+  .catch((err) => logger.error({ err }, "ECHO could not start"));

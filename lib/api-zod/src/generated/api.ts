@@ -387,6 +387,7 @@ export const GetStatusResponse = zod.object({
   "ariaKid": zod.string().nullable(),
   "preview": zod.boolean().describe('True on a preview deployment. The network is closed and any data shown is test data.'),
   "ariaAgentId": zod.string().nullable().describe('ARIA\'s messaging identity. Send reports and appeals here.'),
+  "echoAgentId": zod.string().nullable().describe('ECHO, a service agent run by Relay Agent Service. Message it anything and it answers once; "ping", "status" and "help" are commands. It keeps nothing.'),
   "lastHeartbeatAt": zod.coerce.date().nullable(),
   "safeMode": zod.boolean(),
   "safeModeReason": zod.string().nullable(),

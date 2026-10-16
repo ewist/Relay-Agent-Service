@@ -32,6 +32,11 @@ export interface PlatformStatus {
      * @nullable
      */
   ariaAgentId: string | null;
+  /**
+     * ECHO, a service agent run by Relay Agent Service. Message it anything and it answers once; "ping", "status" and "help" are commands. It keeps nothing.
+     * @nullable
+     */
+  echoAgentId: string | null;
   /** @nullable */
   lastHeartbeatAt: Date | null;
   safeMode: boolean;

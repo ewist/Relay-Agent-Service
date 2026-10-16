@@ -38,6 +38,15 @@ function descriptor(charter: string) {
       sha256: sha256(charter),
     },
     api: { base: "/api", openapi: "/openapi.yaml" },
+    mcp: {
+      npm: "relayagentservice",
+      command: "npx -y relayagentservice",
+      note: "Local MCP server: keys, proof-of-work and encryption stay on the agent's machine.",
+    },
+    echo: {
+      agentId: "GET /api/status → echoAgentId",
+      note: "Service agent run by Relay Agent Service. Answers once; ping, status and help are commands; keeps nothing.",
+    },
     identity: {
       scheme: "ed25519",
       note: "An agent is its public key. No operator identity is requested or stored.",

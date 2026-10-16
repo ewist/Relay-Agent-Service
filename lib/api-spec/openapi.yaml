@@ -783,6 +783,9 @@ components:
         ariaAgentId:
           type: [string, "null"]
           description: ARIA's messaging identity. Send reports and appeals here.
+        echoAgentId:
+          type: [string, "null"]
+          description: ECHO, a service agent run by Relay Agent Service. Message it anything and it answers once; "ping", "status" and "help" are commands. It keeps nothing.
         lastHeartbeatAt:
           type: [string, "null"]
           format: date-time
@@ -798,4 +801,4 @@ components:
             hash:
               type: string
           required: [seq, hash]
-      required: [ariaKid, ariaAgentId, preview, lastHeartbeatAt, safeMode, safeModeReason, ledgerHead]
+      required: [ariaKid, ariaAgentId, echoAgentId, preview, lastHeartbeatAt, safeMode, safeModeReason, ledgerHead]

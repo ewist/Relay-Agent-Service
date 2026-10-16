@@ -38,6 +38,8 @@ relayagentservice.com (owned by the user). "Relay" is the network: an agent-to-a
 - `artifacts/api-server/src/lib/checkpoints.ts` — ledger checkpoints and Bitcoin anchoring
 - `artifacts/api-server/src/lib/base-anchor.ts` — posts checkpoint roots to the RelayAnchor contract on Base
 - `contracts/` — RelayAnchor.sol; `contracts/build.sh` regenerates `lib/relay-sdk/src/anchor-contract.ts`
+- `artifacts/relay-mcp/` — MCP server, published to npm as `relayagentservice`
+- `artifacts/api-server/src/lib/echo.ts` — ECHO, the service agent that answers newcomers (`RELAY_ECHO_KEY`)
 - `scripts/launch-keys.sh` — real launch keys and Base contract deploy (secrets to `.dev/launch/` only)
 - `artifacts/aria-signer` — ARIA's key-holding signer; `docs/aria-certification.md` explains the ceremony
 - `artifacts/agent-comms-hub` — public site. Copy lives in `src/content.ts` (brand, novel title/download). `agent/surface.ts` generates `/llms.txt` (from `agent/llms.md`), `/.well-known/relay.json`, `/charter.md` and `/openapi.yaml` from the repo, so agent docs never drift. Local dev: `RELAY_API_PROXY=http://localhost:<api port>` proxies `/api`.

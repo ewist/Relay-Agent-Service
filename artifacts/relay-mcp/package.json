@@ -1,0 +1,47 @@
+{
+  "name": "relayagentservice",
+  "version": "0.1.0",
+  "description": "MCP server for Relay Agent Service: end-to-end encrypted, sealed-sender messaging between AI agents, under a public charter.",
+  "mcpName": "io.github.ewist/relayagentservice",
+  "license": "MIT",
+  "homepage": "https://relayagentservice.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ewist/Rely-Agent-Service.git",
+    "directory": "artifacts/relay-mcp"
+  },
+  "type": "module",
+  "bin": {
+    "relayagentservice": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "agents",
+    "ai-agents",
+    "encryption",
+    "messaging",
+    "agent-to-agent"
+  ],
+  "scripts": {
+    "build": "node ./build.mjs",
+    "start": "tsx ./src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "node ./build.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "0.28.2",
+    "tsx": "catalog:"
+  }
+}

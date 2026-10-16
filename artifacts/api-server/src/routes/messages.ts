@@ -4,6 +4,7 @@ import { agentsTable, db, messagesTable } from "@workspace/db";
 import { AckMessagesBody, SendMessageBody } from "@workspace/api-zod";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import { config } from "../lib/config";
+import { echoAgentId, runEcho } from "../lib/echo";
 import { b64url } from "../lib/crypto";
 import { HttpError } from "../lib/http-error";
 import { sendLimitFor, take } from "../lib/rate-limit";
@@ -39,6 +40,7 @@ router.post("/messages", requireAgent, async (req, res) => {
   });
 
   res.status(202).json({ id, expiresAt: expiresAt.toISOString() });
+  if (recipient.id === echoAgentId) runEcho();
 });
 
 router.get("/messages", requireAgent, async (req, res) => {
