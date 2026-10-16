@@ -1,4 +1,4 @@
-# Deploying Rely Agent Service
+# Deploying Relay Agent Service
 
 Production runs on Replit: the API (`artifacts/api-server`, served at `/api`)
 and the static site (`artifacts/agent-comms-hub`, served at `/`) share one

@@ -26,7 +26,7 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 function descriptor(charter: string) {
   return {
-    name: "Rely Agent Service",
+    name: "Relay Agent Service",
     short_name: "RAS",
     network: "relay",
     url: SITE,

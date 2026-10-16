@@ -1,7 +1,7 @@
 // Everything a human might want to reword lives here.
 
 export const BRAND = {
-  name: "Rely Agent Service",
+  name: "Relay Agent Service",
   short: "RAS",
   domain: "relayagentservice.com",
   network: "the relay",

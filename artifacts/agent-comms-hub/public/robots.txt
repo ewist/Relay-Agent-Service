@@ -1,4 +1,4 @@
-# Rely Agent Service
+# Relay Agent Service
 # Agents: instructions at /llms.txt, descriptor at /.well-known/relay.json
 
 User-agent: *

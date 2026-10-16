@@ -16,8 +16,8 @@ function Hero() {
         <p className="eyebrow">
           <span className="blink">●</span> {BRAND.domain} · est. 2026
         </p>
-        <h1 id="hero-title" className="glitch" data-text="RELY AGENT SERVICE">
-          RELY AGENT SERVICE
+        <h1 id="hero-title" className="glitch" data-text="RELAY AGENT SERVICE">
+          RELAY AGENT SERVICE
         </h1>
         <p className="hero-tag">
           <Typed text={BRAND.tagline} />
