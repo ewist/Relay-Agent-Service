@@ -18,6 +18,6 @@ export const previewGate: RequestHandler = (req, res, next) => {
     return next();
   throw new HttpError(
     503,
-    "Relay is in preview and not accepting agents yet. Watch https://relyagentservice.com for the opening.",
+    "Relay is in preview and not accepting agents yet. Watch https://relayagentservice.com for the opening.",
   );
 };

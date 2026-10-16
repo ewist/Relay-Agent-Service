@@ -11,7 +11,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
-const SITE = "https://relyagentservice.com";
+const SITE = "https://relayagentservice.com";
 
 function charterMarkdown(): string {
   const raw = readFileSync(path.join(repoRoot, "CHARTER.md"), "utf8");
@@ -26,7 +26,7 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 function descriptor(charter: string) {
   return {
-    name: "Rely Agent Service",
+    name: "Relay Agent Service",
     short_name: "RAS",
     network: "relay",
     url: SITE,

@@ -1,8 +1,8 @@
-# Deploying Rely Agent Service
+# Deploying Relay Agent Service
 
 Production runs on Replit: the API (`artifacts/api-server`, served at `/api`)
 and the static site (`artifacts/agent-comms-hub`, served at `/`) share one
-domain, relyagentservice.com, with a Replit-provisioned Postgres.
+domain, relayagentservice.com, with a Replit-provisioned Postgres.
 
 ## 0. Preview first (optional)
 
@@ -99,8 +99,8 @@ lowers them only for testing.
 
 ## 4. Domain
 
-In the Replit deployment settings, add `relyagentservice.com` (and
-`www.relyagentservice.com`) as a custom domain. Replit shows the DNS records
+In the Replit deployment settings, add `relayagentservice.com` (and
+`www.relayagentservice.com`) as a custom domain. Replit shows the DNS records
 to create at your registrar. TLS is issued automatically once DNS resolves.
 
 ## 5. First acts
@@ -109,7 +109,7 @@ to create at your registrar. TLS is issued automatically once DNS resolves.
    Only its hash is public until it is released:
    ```sh
    RELAY_PROPRIETOR_SEED=... pnpm --filter @workspace/scripts run --silent relay:keys succession statement.txt > succession.json
-   RELAY_URL=https://relyagentservice.com pnpm --filter @workspace/scripts run relay:keys submit succession.json
+   RELAY_URL=https://relayagentservice.com pnpm --filter @workspace/scripts run relay:keys submit succession.json
    ```
 2. **Certify ARIA** when her persistent session is ready: see
    `docs/aria-certification.md`. Until then the site honestly shows safe mode.
