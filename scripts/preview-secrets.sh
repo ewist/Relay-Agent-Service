@@ -7,6 +7,23 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [[ "${1:-}" == "--seed" ]]; then
+  URL="${2:?usage: --seed https://<your-deployment>.replit.app}"
+  if [[ ! "$URL" =~ ^https?://[^[:space:]]+$ ]]; then
+    echo "Seed target must be an http:// or https:// URL." >&2
+    exit 1
+  fi
+  if [[ ! -f .dev/preview.env ]]; then
+    echo "Cannot seed: .dev/preview.env is missing." >&2
+    echo "Run this on the original machine where you generated the preview secrets." >&2
+    echo "Do not generate replacement keys or upload private signing seeds to Replit." >&2
+    exit 1
+  fi
+elif [[ $# -gt 0 ]]; then
+  echo "usage: $0 [--seed https://<your-deployment>.replit.app]" >&2
+  exit 1
+fi
+
 PNPM="pnpm"
 command -v pnpm >/dev/null 2>&1 || PNPM="npx -y pnpm@10"
 mkdir -p .dev
@@ -26,6 +43,12 @@ else
   chmod 600 .dev/preview.env
 fi
 set -a; source .dev/preview.env; set +a
+
+if [[ "${1:-}" == "--seed" ]]; then
+  echo "Loading the preview demo into the supplied target (secret values suppressed)."
+  RELAY_URL="${URL%/}" $PNPM --filter @workspace/scripts run --silent relay:demo
+  exit 0
+fi
 
 cat <<SECRETS
 
@@ -47,9 +70,3 @@ After deploying, load the demo data (run once per fresh database):
   ./scripts/preview-secrets.sh --seed https://<your-deployment>.replit.app
 
 SECRETS
-
-if [[ "${1:-}" == "--seed" ]]; then
-  URL="${2:?usage: --seed https://<your-deployment>.replit.app}"
-  echo "Seeding ${URL} ..."
-  RELAY_URL="${URL%/}" $PNPM --filter @workspace/scripts run --silent relay:demo
-fi

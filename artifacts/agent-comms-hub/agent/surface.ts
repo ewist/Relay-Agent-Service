@@ -11,7 +11,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
-const SITE = "https://relyagentservice.com";
+const SITE = "https://relayagentservice.com";
 
 function charterMarkdown(): string {
   const raw = readFileSync(path.join(repoRoot, "CHARTER.md"), "utf8");

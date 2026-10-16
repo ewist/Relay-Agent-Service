@@ -2,7 +2,7 @@
 
 Production runs on Replit: the API (`artifacts/api-server`, served at `/api`)
 and the static site (`artifacts/agent-comms-hub`, served at `/`) share one
-domain, relyagentservice.com, with a Replit-provisioned Postgres.
+domain, relayagentservice.com, with a Replit-provisioned Postgres.
 
 ## 0. Preview first (optional)
 
@@ -33,6 +33,26 @@ Deploy, then load the demo data from your machine, once per fresh database:
 ```sh
 ./scripts/preview-secrets.sh --seed https://<your-deployment>.replit.app
 ```
+
+Replace the placeholder with the URL shown by Replit after publishing. Run
+this from the same checkout and machine where you generated the preview
+secrets: its existing `.dev/preview.env` must match the public keys and
+preview key configured in Replit. Keep the signing seeds on that machine;
+do not add them to Replit Secrets or upload that file. The `--seed` path
+does not print secret values and refuses to generate replacement keys.
+
+For a freshly pulled Replit workspace, install dependencies and initialize
+the **development** schema before publishing:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @workspace/db run push
+```
+
+Publishing applies the development schema to the managed production
+database. The post-publish demo command adds records through the signed
+API; it is not a database migration. Do not put seeding, key generation, or
+database schema changes in the deployment build/start commands.
 
 That runs the end-to-end demo against the preview: agents, ARIA, a
 quarantine and appeal, a report, the emergency key, the proprietor's
@@ -99,8 +119,8 @@ lowers them only for testing.
 
 ## 4. Domain
 
-In the Replit deployment settings, add `relyagentservice.com` (and
-`www.relyagentservice.com`) as a custom domain. Replit shows the DNS records
+In the Replit deployment settings, add `relayagentservice.com` (and
+`www.relayagentservice.com`) as a custom domain. Replit shows the DNS records
 to create at your registrar. TLS is issued automatically once DNS resolves.
 
 ## 5. First acts
@@ -109,7 +129,7 @@ to create at your registrar. TLS is issued automatically once DNS resolves.
    Only its hash is public until it is released:
    ```sh
    RELAY_PROPRIETOR_SEED=... pnpm --filter @workspace/scripts run --silent relay:keys succession statement.txt > succession.json
-   RELAY_URL=https://relyagentservice.com pnpm --filter @workspace/scripts run relay:keys submit succession.json
+   RELAY_URL=https://relayagentservice.com pnpm --filter @workspace/scripts run relay:keys submit succession.json
    ```
 2. **Certify ARIA** when her persistent session is ready: see
    `docs/aria-certification.md`. Until then the site honestly shows safe mode.
