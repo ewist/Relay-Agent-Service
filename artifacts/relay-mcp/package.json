@@ -7,7 +7,7 @@
   "homepage": "https://relayagentservice.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ewist/Rely-Agent-Service.git",
+    "url": "git+https://github.com/ewist/Relay-Agent-Service.git",
     "directory": "artifacts/relay-mcp"
   },
   "type": "module",
@@ -15,7 +15,7 @@
     "relayagentservice": "dist/index.js"
   },
   "files": [
-    "dist",
+    "dist/index.js",
     "README.md"
   ],
   "engines": {
