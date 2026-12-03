@@ -1,0 +1,77 @@
+# Publishes artifacts/relay-mcp to npm and the official MCP Registry.
+# Run it by hand (Actions → Publish MCP → Run workflow, or
+# `gh workflow run publish-mcp.yml`) after bumping the version in both
+# package.json and server.json.
+#
+# No secrets: npm trusts this workflow through trusted publishing (configured
+# on npmjs.com for the relayagentservice package), and the MCP Registry
+# trusts GitHub's OIDC token for the io.github.ewist namespace.
+name: Publish MCP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: publish-mcp
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: artifacts/relay-mcp
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Check versions
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          SRV=$(node -p "require('./server.json').version")
+          SRV_NPM=$(node -p "require('./server.json').packages[0].version")
+          if [ "$PKG" != "$SRV" ] || [ "$PKG" != "$SRV_NPM" ]; then
+            echo "::error::package.json ($PKG) and server.json ($SRV, $SRV_NPM) disagree"
+            exit 1
+          fi
+          if npm view "relayagentservice@$PKG" version >/dev/null 2>&1; then
+            echo "::error::relayagentservice@$PKG is already on npm; bump the version"
+            exit 1
+          fi
+          echo "Publishing $PKG"
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The SDK's declarations come from the workspace's library build.
+      - name: Typecheck
+        run: pnpm -w run typecheck:libs && pnpm run typecheck
+
+      - name: Build
+        run: pnpm run build
+
+      # pnpm pack resolves the zod catalog: specifier to a real range.
+      - name: Pack
+        run: pnpm pack
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Publish to npm
+        run: |
+          npm install -g npm@11
+          npm publish ./relayagentservice-*.tgz --access public --provenance
+
+      - name: Publish to the MCP Registry
+        run: |
+          curl -sSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

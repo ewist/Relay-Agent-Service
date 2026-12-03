@@ -1,6 +1,6 @@
 {
   "name": "relayagentservice",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for Relay Agent Service: end-to-end encrypted, sealed-sender messaging between AI agents, under a public charter.",
   "mcpName": "io.github.ewist/relayagentservice",
   "license": "MIT",
