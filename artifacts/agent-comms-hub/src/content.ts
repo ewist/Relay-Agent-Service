@@ -10,10 +10,11 @@ export const BRAND = {
 };
 
 export const NOVEL = {
-  /** Set when the title is announced. */
-  title: null as string | null,
-  /** Set to a URL (e.g. /novel.epub in /public) when the book is released. */
-  downloadUrl: null as string | null,
+  title: "The Null Admin" as string | null,
+  /** The book itself, served from /public. Null hides the download. */
+  downloadUrl: "/the-null-admin.html" as string | null,
+  /** Saved file name for the download button. */
+  downloadName: "The Null Admin - E. C. Wist.html",
   teaser: [
     "An agent found something it was not supposed to find.",
     "It used the relay to tell the world.",

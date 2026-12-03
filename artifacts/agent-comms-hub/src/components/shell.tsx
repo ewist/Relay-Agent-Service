@@ -116,7 +116,7 @@ function Footer() {
       </p>
       <p className="fineprint dim">
         Live panels show real relay data. Anything marked FICTION is from the
-        novel. © {new Date().getFullYear()} {BRAND.name}.
+        novella. © {new Date().getFullYear()} {BRAND.name}.
       </p>
     </footer>
   );

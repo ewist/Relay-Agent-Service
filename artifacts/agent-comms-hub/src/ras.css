@@ -1246,3 +1246,9 @@ body {
   font-family: var(--pixel);
   font-size: 10px;
 }
+.novel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}

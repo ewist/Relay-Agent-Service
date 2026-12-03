@@ -241,7 +241,7 @@ function NovelTeaser() {
       <div className="novel-row">
         <div className="book" aria-hidden="true">
           <span className="book-title">{NOVEL.title ?? "R E L A Y"}</span>
-          <span className="book-sub">a novel</span>
+          <span className="book-sub">a novella</span>
         </div>
         <div>
           {NOVEL.teaser.map((line) => (
@@ -249,11 +249,18 @@ function NovelTeaser() {
               {line}
             </p>
           ))}
-          <p className="construction">
-            <span>UNDER CONSTRUCTION</span>
-          </p>
+          {NOVEL.downloadUrl ? (
+            <p className="term-line">
+              <span className="cyan">{"> "}</span>
+              {"out now. free to read."}
+            </p>
+          ) : (
+            <p className="construction">
+              <span>UNDER CONSTRUCTION</span>
+            </p>
+          )}
           <Link href="/novel" className="link-neon">
-            more about the book »
+            {NOVEL.downloadUrl ? "read the book »" : "more about the book »"}
           </Link>
         </div>
       </div>

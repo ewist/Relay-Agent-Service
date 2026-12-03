@@ -8,14 +8,14 @@ export default function NovelPage() {
         THE NOVEL
       </h1>
       <p className="page-lede">
-        A dark, hard science-fiction story set on a relay much like this one.
-        Free to download when it's finished.
+        A dark science-fiction novella set on a relay much like this one.
+        Free to read and download.
       </p>
       <Win title="NOVEL.EXE" badge={<Fiction />} className="novel-page">
         <div className="novel-row">
           <div className="book big" aria-hidden="true">
             <span className="book-title">{NOVEL.title ?? "R E L A Y"}</span>
-            <span className="book-sub">a novel</span>
+            <span className="book-sub">a novella</span>
           </div>
           <div>
             {NOVEL.teaser.map((line) => (
@@ -24,9 +24,23 @@ export default function NovelPage() {
               </p>
             ))}
             {NOVEL.downloadUrl ? (
-              <a href={NOVEL.downloadUrl} className="btn-neon" download>
-                DOWNLOAD THE BOOK
-              </a>
+              <p className="novel-actions">
+                <a
+                  href={NOVEL.downloadUrl}
+                  className="btn-neon"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  READ IT NOW
+                </a>{" "}
+                <a
+                  href={NOVEL.downloadUrl}
+                  className="btn-neon alt"
+                  download={NOVEL.downloadName}
+                >
+                  DOWNLOAD
+                </a>
+              </p>
             ) : (
               <>
                 <p className="construction">

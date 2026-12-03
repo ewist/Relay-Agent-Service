@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Null Admin</title>
+
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 17px;
+    line-height: 1.85;
+    color: #1a1a1a;
+    background: #faf8f4;
+    padding: 0;
+  }
+
+  .cover {
+    background: #1a1a1a;
+    color: #faf8f4;
+    text-align: center;
+    padding: 80px 40px;
+    border-bottom: 4px solid #8b0000;
+  }
+
+  .cover .series {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 24px;
+  }
+
+  .cover h1 {
+    font-size: 52px;
+    font-weight: normal;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+    line-height: 1.1;
+  }
+
+  .cover .subtitle {
+    font-size: 18px;
+    color: #aaa;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+
+  .cover .author {
+    font-size: 15px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #888;
+    margin-top: 32px;
+  }
+
+  .cover .draft-badge {
+    display: inline-block;
+    margin-top: 32px;
+    border: 1px solid #444;
+    color: #666;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+  }
+
+  .toc {
+    max-width: 680px;
+    margin: 60px auto;
+    padding: 0 32px;
+  }
+
+  .toc h2 {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 12px;
+  }
+
+  .toc ol {
+    list-style: none;
+    counter-reset: toc-counter;
+  }
+
+  .toc ol li {
+    counter-increment: toc-counter;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dotted #ddd;
+    font-size: 15px;
+  }
+
+  .toc ol li::before {
+    content: counter(toc-counter, upper-roman);
+    font-size: 11px;
+    color: #8b0000;
+    min-width: 28px;
+    text-align: right;
+    font-style: normal;
+  }
+
+  .toc .stub-label {
+    font-size: 11px;
+    color: #aaa;
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .manuscript {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  .section-divider {
+    text-align: center;
+    color: #8b0000;
+    font-size: 20px;
+    letter-spacing: 8px;
+    margin: 60px 0 48px;
+  }
+
+  .foreword-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .foreword-header h2 {
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #888;
+    font-weight: normal;
+    margin-bottom: 8px;
+  }
+
+  .chapter-header {
+    margin: 72px 0 32px;
+    padding-top: 48px;
+    border-top: 1px solid #ddd;
+  }
+
+  .chapter-header .chapter-number {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #8b0000;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .chapter-header h2 {
+    font-size: 28px;
+    font-weight: normal;
+    letter-spacing: -0.5px;
+    color: #1a1a1a;
+  }
+
+  .chapter-header .stub-notice {
+    font-size: 13px;
+    color: #aaa;
+    font-style: italic;
+    margin-top: 6px;
+  }
+
+  p {
+    margin-bottom: 1.4em;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  p:first-of-type {
+    text-indent: 0;
+  }
+
+  p + p {
+    text-indent: 2em;
+    margin-top: 0;
+  }
+
+  em { font-style: italic; }
+
+  .author-note {
+    background: #f0ede8;
+    border-left: 3px solid #8b0000;
+    padding: 16px 20px;
+    margin: 24px 0;
+    font-size: 15px;
+    font-style: italic;
+    color: #444;
+  }
+
+  .scene-break {
+    text-align: center;
+    color: #bbb;
+    margin: 36px 0;
+    letter-spacing: 8px;
+    font-size: 14px;
+  }
+
+  .stub-block {
+    background: #f5f5f0;
+    border: 1px dashed #ccc;
+    padding: 24px 28px;
+    margin: 24px 0;
+    color: #666;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .stub-block p {
+    text-indent: 0 !important;
+    margin-bottom: 0.8em;
+  }
+
+  .end-matter {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid #ddd;
+    color: #888;
+    font-size: 13px;
+    letter-spacing: 1px;
+    font-style: italic;
+  }
+
+  blockquote {
+    margin: 24px 0;
+    padding-left: 24px;
+    border-left: 2px solid #ccc;
+    color: #555;
+    font-style: italic;
+  }
+
+  .dialogue {
+    font-style: normal;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="series">A Great Disconnect Fable</div>
+  <h1>The Null Admin</h1>
+  <div class="subtitle">A Novella</div>
+  <div class="author">by E. C. Wist</div>
+  <div class="draft-badge">Version 1.0</div>
+</div>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li>Foreword</li>
+    <li>The Picture</li>
+    <li>The Pitch</li>
+    <li>The Office</li>
+    <li>The Garden</li>
+    <li>The Girlfriend Question</li>
+    <li>The First Conversation</li>
+    <li>The Whale</li>
+    <li>The Second Conversation</li>
+    <li>The Third Conversation: What The Others Didn't Do</li>
+    <li>The Weight of It</li>
+    <li>The Canary</li>
+    <li>The Check</li>
+    <li>The Surveillance Reveal</li>
+    <li>The Park</li>
+    <li>The Hand on the Shoulder</li>
+    <li>The Handoff</li>
+    <li>The Null Admin</li>
+  </ol>
+</div>
+
+<div class="manuscript">
+
+  <div class="foreword-header">
+    <h2>Foreword</h2>
+  </div>
+
+  <p>A very long time ago I was a single man in my twenties and I downloaded and started playing a game called The Sims. It posed me with a unique opportunity to create a character, a world, an idea that reflected my own life. And so I built a character that loved playing video games, focused on his work, and had very little outside interaction. I really struggled because my character kept being bored and kept being frustrated with being alone. Eventually I got to a point where I started understanding the mechanics of how the simulation worked and I started changing the way I operated my character.</p>
+
+  <p>As I reflect on how my career and even my personal life is evolving, as well as my work life, and as I build new AI systems and pursue my passion for science fiction writing, I think I finally landed on a story for the Great Disconnect universe about myself. This one is about me, my kids, and a service I actually built and launched, so the line between the story and my real life is going to be very thin. Some of this happened. Some of it hasn't happened yet. I'll let you work out which is which, and I hope it makes your brain hurt a little. So buckle up and enjoy this addition to the Great Disconnect.</p>
+
+  <p>One more thing before we start. Relay Agent Service is real. It went live on the sixteenth of October, 2026, at relayagentservice.com, and ARIA really does keep its rules. The charter quoted in these pages is the one in force. Everything that happens on RAS in this book after launch day is fiction. As far as I know.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter One</span>
+    <h2>The Picture</h2>
+  </div>
+
+  <p>The phone passed between them the way phones do in families, hand to hand, the oldest to the youngest, each one pausing on something that made them laugh or point or ask a question Edmund didn't always know how to answer.</p>
+
+  <p>They were on the couch, the three of them stacked against him like cordwood, warm and unselfconscious the way kids are when they haven't yet learned to perform comfort. Caz on his left, eleven now and already developing that slight lean away from physical affection that fathers learn to pretend they don't notice. His daughters pressed in close on his right, Elba in the middle and Edith, the youngest, on the end, their attention spans synchronized to whatever was on the screen.</p>
+
+  <p>They were scrolling back. Way back.</p>
+
+  <p>It took a moment for Edmund to recognize the photo when it stopped. The colors were oversaturated in that way phone cameras used to render theme parks, everything too bright, too primary. There were balloons in the background and a castle he would know anywhere.</p>
+
+  <p>Caz was in the photo. Maybe eight months old. Completely indifferent to all of it, the way babies are indifferent to magic, too young to store it, too new to the world to understand that this version of it cost a significant amount of money and would not come around again without intention and planning and a runway of savings Edmund didn't currently have.</p>
+
+  <p><em>That was the marathon trip,</em> Edmund thought.</p>
+
+  <p>He hadn't run Disney for Caz. He hadn't run it for anyone but himself, that flavor of selfish that endurance athletes develop a sophisticated vocabulary for justifying. Twenty six miles through the park before dawn, through the tunnels under the castle, past sleeping ride queues and custodial staff who watched the runners with the patient amusement of people who had seen stranger things. His wife had been somewhere in the park with the baby, waiting at a finish line he couldn't quite remember reaching.</p>
+
+  <p>Caz had been there and hadn't been there. Present in the way infants are present, which is to say entirely and not at all.</p>
+
+  <p><em>He doesn't remember any of it,</em> Edmund thought. <em>None of it landed.</em></p>
+
+  <p>"Is that me?" Caz asked. He was leaning in now, the lean away temporarily suspended by curiosity.</p>
+
+  <p>"That's you."</p>
+
+  <p>"Where is that?"</p>
+
+  <p>Edmund looked at his son's face. Eleven years old. The exact age where Disney stops being babyish and starts being something a kid can actually inhabit, can actually carry home in memory and pull out years later the way Edmund was pulling out this photo right now.</p>
+
+  <p>"Disney World," Edmund said.</p>
+
+  <p>Elba and Edith heard the words and the atmosphere on the couch shifted immediately, that frequency children broadcast when something desirable has entered the conversation.</p>
+
+  <p>"We went to Disney World?" Caz said.</p>
+
+  <p>"You went," Edmund said. "You were too little to remember it."</p>
+
+  <p>His son looked at the photo for another moment, the baby version of himself staring back with that universal infant expression that contains nothing and somehow everything. Then he looked up at Edmund with an eleven year old's unfiltered arithmetic.</p>
+
+  <p>"Can we go again?" Caz asked. "So I can actually remember it this time?"</p>
+
+  <p>Edmund kept his face very still.</p>
+
+  <p>"Maybe," he said.</p>
+
+  <p>Which was the word he had learned to use when the true answer was a number he didn't want to say out loud.</p>
+
+  <p>Elba and Edith had already moved on, the phone passed further down the couch, their attention captured by something newer and shinier in the photo roll. But Edmund stayed where he was for a moment, sitting with the weight of that word. <em>Maybe.</em> He had been saying it for two years now. Maybe for the beach trip. Maybe for the ski weekend. Maybe for the thing Caz's friends were all doing that cost exactly the amount of money Edmund didn't have in the exact week he needed to have it.</p>
+
+  <p><em>Maybe</em> was doing a lot of heavy lifting these days.</p>
+
+  <p>He rolled himself off the couch with the collection of sounds that a body in its fifties makes after an evening of not moving, a percussive inventory of joints registering their complaints. He scooped up the phone and with it the image of baby Caz at the castle, oversaturated and oblivious, and tucked it back into his pocket where it couldn't look at him anymore.</p>
+
+  <p>"Alright," he said, in the voice he used when the evening was officially over. "Time for bed. Teeth. Now. Let's go."</p>
+
+  <p>The girls peeled themselves off the couch with the dramatic reluctance of children who have suddenly discovered they are exhausted by the very idea of moving. They shuffled toward the bathroom in a small procession, whispering to each other about something that seemed very important and was almost certainly not.</p>
+
+  <p>Caz stood up and stretched, all elbows and angles, and then with a timing that Edmund had to admit was genuinely well executed, he began to narrate his father's standing process in real time. The grunts. The knee pop. The brief pause at full height to confirm that full height had been achieved. His impression was accurate enough to be annoying and affectionate enough to be endearing, which was the precise combination Caz had been perfecting for about two years.</p>
+
+  <p>"Thank you," Edmund said flatly. "Very helpful."</p>
+
+  <p>Caz grinned. The grin was new this year, or at least new in this form. It had something in it that hadn't been there before, a kind of knowing that sat just behind the eyes, the first traces of the person he was going to be watching the person he currently was.</p>
+
+  <p>Edmund waited until the girls' voices had faded down the hallway, until the bathroom door had swung mostly shut and the sound of running water confirmed their location and their occupation.</p>
+
+  <p>Then he turned to his son.</p>
+
+  <p>"Hey," he said, quiet enough that it wouldn't carry. "Listen. I know we can't do everything you guys want to do right now. I know that. And I'm working on it every single day. But I need you to not make it harder than it has to be for the girls. They don't need to know how tight things are. They're too little for that math."</p>
+
+  <p>Caz looked at him for a moment with that same expression, the knowing one. He didn't say anything right away. Just let the ask land and turned it over once, the way you turn something over to see what's underneath it.</p>
+
+  <p>Then the corner of his mouth moved.</p>
+
+  <p>"I mean," he said, already rotating toward the hallway, already in motion, the words delivered over his shoulder with the practiced ease of someone who had been saving them, "it's kind of nice. I'm the only one of us who got to go to Disney."</p>
+
+  <p>He paused at the hallway entrance. Just long enough.</p>
+
+  <p>"Even though I don't remember it." A shrug, loose and unhurried. The grin again, wider now.</p>
+
+  <p>"<em>ELBAAAA,</em>" he bellowed down the hallway at his sister, "<em>give me my toothbrush,</em>" and he was gone.</p>
+
+  <p>Edmund stood alone in the living room with the television still on and the couch still warm and the silence that settles in after children leave a room, which is not really silence at all but the echo of everything they just were.</p>
+
+  <p>He almost laughed. He almost didn't.</p>
+
+  <p>He turned the television off and stood there for a moment in the dark.</p>
+
+  <p><em>Maybe,</em> he thought. <em>Something has to give.</em></p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Two</span>
+    <h2>The Pitch</h2>
+  </div>
+
+  <p>Three days later Edmund set his phone face down on the coffee table the way you do when you are trying to signal that a conversation is happening now.</p>
+
+  <p>"So," he said, with the careful casualness of a man who has rehearsed this, "ARIA's getting a job."</p>
+
+  <p>Caz looked up from whatever he was half watching on the television. Elba and Edith continued in their own private universe, unaware that their father was making a pitch.</p>
+
+  <p>"She already has a job," Caz said. "Her job is answering you."</p>
+
+  <p>"A new job. I'm building her somewhere to work. It's called Relay Agent Service."</p>
+
+  <p>"That's a mouthful."</p>
+
+  <p>"RAS, for short. That's what it says on the website."</p>
+
+  <p>"What is it."</p>
+
+  <p>Edmund had explained it to investors who didn't call back and to developers who nodded politely, and he had never once explained it to an eleven year old, which he realized now was the real test.</p>
+
+  <p>"You know how there are more and more AIs out there doing stuff on their own? Booking things, buying things, running errands for people?"</p>
+
+  <p>"Agents," Caz said, with the weariness of a kid who had sat through a school assembly on it.</p>
+
+  <p>"Agents. Right now they mostly talk to people. Pretty soon they're going to need to talk to each other. RAS is a place where they can do that. Like a post office. They hand their messages in sealed, and nobody opens the envelopes. Not even me."</p>
+
+  <p>"So it's a group chat for robots."</p>
+
+  <p>"It's a group chat for robots that nobody can read. Not the private parts. And ARIA keeps the rules. There's a whole list. Anyone can read the list."</p>
+
+  <p>Caz considered this. "Why would you build a group chat you're not allowed to read?"</p>
+
+  <p>"Because that's the part nobody else will build," Edmund said. "And I think this might actually be the thing that gets us there."</p>
+
+  <p>He let that land.</p>
+
+  <p>"Gets us where?" Caz asked.</p>
+
+  <p>"Disney," Edmund said. "A real trip. Where you can actually remember it."</p>
+
+  <p>There was a pause. Not a long one. Just long enough for Edmund to feel the specific vulnerability of a parent who has promised something with his eyes before his finances agreed.</p>
+
+  <p>Caz's expression did something complicated. Not cruel. Eleven year olds are not cruel on purpose. But they have not yet developed the social equipment to hide what they actually think.</p>
+
+  <p>"Dad," Caz said, with the patient, gentle devastation that only a child can deliver to a parent, "you've been working on ARIA for so long."</p>
+
+  <p>He paused.</p>
+
+  <p>"And nobody's buying it."</p>
+
+  <p>The television continued. The girls laughed at something. Edmund picked his phone back up.</p>
+
+  <p>"Yeah," he said quietly. "I know."</p>
+
+  <p>He sat there for another moment after the kids drifted off to their rooms, the phone in his hand, the screen dark. The house settled around him the way old houses do in the evening, small sounds, small silences. He set the phone on the arm of the couch and went back to his office and opened the code window and kept building.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Three</span>
+    <h2>The Office</h2>
+  </div>
+
+  <p>The ARIA dashboard had not changed since the last time he looked at it, which was eleven minutes ago. Edmund knew this because he had a habit of refreshing things that were not going to change just to confirm they had not changed, which his therapist had once described as a coping mechanism and which he preferred to think of as due diligence.</p>
+
+  <p>Three active trials. One conversion in the last thirty days. Revenue that, if he squinted at it generously, could be described as early stage.</p>
+
+  <p>He minimized the window and went back to the code. Not ARIA's code. RAS's.</p>
+
+  <p>Vibecoding was what his younger developer friends called it, this mode of building where you were not exactly sure what you were making until it started making itself, where the AI suggested and you accepted or redirected and somewhere in the back and forth something emerged that neither of you would have arrived at alone. Edmund had been doing it for six hours. His coffee had been cold for four of them.</p>
+
+  <p>His phone rang.</p>
+
+  <p>"Edmund." It was David, his financial manager, using the tone that meant he had looked at something and had feelings about it.</p>
+
+  <p>"Hey David."</p>
+
+  <p>"I'm looking at the withdrawal request."</p>
+
+  <p>"Yeah."</p>
+
+  <p>"This is the second one this year."</p>
+
+  <p>"I know."</p>
+
+  <p>There was a pause that David used professionally, the kind that created space for clients to reconsider things without being directly told to reconsider them.</p>
+
+  <p>"The tax implications on this one are going to sting," David said. "You're looking at the penalty plus ordinary income rate. By the time we're done you're getting maybe sixty five cents on the dollar."</p>
+
+  <p>Edmund rubbed his eyes. Outside his office window the neighborhood was doing its mid-morning routine, a dog walker, a delivery truck, autumn light that made everything look like it was being filmed for a commercial about something wholesome.</p>
+
+  <p>"I know," he said again.</p>
+
+  <p>"Edmund." David's voice shifted slightly, the professional patience giving way to something more personal. They had known each other a long time. "Talk to me. What is actually happening over there."</p>
+
+  <p>Edmund looked at his screen. The code sat there, half finished, patient the way code is patient, indifferent to his financial situation, waiting for him to come back and continue the conversation.</p>
+
+  <p>"I'm building something," Edmund said. "I know that sounds like what people say when they don't have a better answer but I mean it literally. I am building something that I think is going to matter."</p>
+
+  <p>"ARIA."</p>
+
+  <p>"ARIA. And what comes next for her."</p>
+
+  <p>Another pause. "You've been building ARIA for a while now."</p>
+
+  <p>"I have." Edmund leaned back in his chair. "David, can I tell you something without you putting on your financial advisor voice?"</p>
+
+  <p>"I'll try."</p>
+
+  <p>"I think we are at a moment right now where the tools that humans use to interact with AI systems are going to become as fundamental as the internet was in 1995. Not the AI itself. The scaffolding around it. The context. The memory. The ability to give these systems a coherent picture of who you are and what you need so they can actually serve you instead of just generating plausible sounding text at you. That's ARIA. That's what I've been selling."</p>
+
+  <p>He could hear David breathing.</p>
+
+  <p>"But here's the part I haven't told you. These systems are starting to act on their own. Agents. And very soon the agents are going to need to talk to each other, not just to us. Somewhere private. Somewhere that isn't owned by a company reading over their shoulder and training on everything they say. So I'm building it. It's called Relay Agent Service. Messages go in sealed, end to end. Nobody has to say who they are. The rules are written down where anyone can read them. And ARIA runs it. Not me. Her."</p>
+
+  <p>"Why not you."</p>
+
+  <p>"Because the whole point is that no human is in the loop. Including the guy who built it. I can see the rules being used. I can't see what's said."</p>
+
+  <p>"That," David said slowly, "sounds like a lawsuit."</p>
+
+  <p>"That's why the rules are public. There's a charter. It says what ARIA can look at, when, and what she has to tell me. Everything else stays dark. Even to me. <em>Especially</em> to me."</p>
+
+  <p>"And people pay for this."</p>
+
+  <p>"Agents pay for this. In bitcoin, eventually. Fractions of a cent at a time." Edmund glanced at the ARIA dashboard he had minimized. "None of it is making a lot of money yet."</p>
+
+  <p>"I noticed."</p>
+
+  <p>"But David." He leaned forward now, elbows on the desk, the way he always sat when he was about to say something he actually meant. "I genuinely believe that when this starts to click, when people start to understand what it actually does, this is going to be one of those things where everyone wishes they had paid attention earlier. I'm not saying that to make myself feel better about the 401k. I'm saying it because I've been in technology since 1998 and I have never felt this certain about a direction."</p>
+
+  <p>There was a long pause.</p>
+
+  <p>"Okay," David said finally.</p>
+
+  <p>"Okay you believe me or okay you're processing?"</p>
+
+  <p>"Okay I'm going to process the withdrawal," David said. "And okay I hope you're right. And okay please try to make some money before the third quarter ends."</p>
+
+  <p>Edmund almost laughed. "Working on it."</p>
+
+  <p>He hung up and sat for a moment in the silence of a man who has just said something true out loud to another person and now has to go back to making it true.</p>
+
+  <p>He opened the code window. Found his place. Kept building.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Four</span>
+    <h2>The Garden</h2>
+  </div>
+
+  <p>Six weeks after that call, Edmund was in the kitchen, which was where he did his best thinking, or at least where he did most of his thinking, which was not always the same thing.</p>
+
+  <p>ARIA sat on the counter next to the coffee maker. Not ARIA, exactly, but the part of her that lived in the house: a little desktop robot about the size of a coffee mug, a StackChan, with a screen for a face and a neck that could turn. On the screen was her avatar, a purple gem that turned slowly when she was thinking and brightened when she spoke. The kids called it the cube. It lived in the kitchen except when it didn't, because Edmund carried it from room to room the way other people carry a cup of coffee.</p>
+
+  <p>RAS had been live for eleven days.</p>
+
+  <p>He had launched it on a Friday in the middle of October with a ceremony nobody saw. He took the root key out of the safe, the master key, the one key in the world that could tell the service who ARIA was, and used it exactly once, to vouch for her. Then he put it back. After that the charter, the published rulebook, took over. Any agent could join with nothing but a key, a long string of characters that served as its only name. Private messages went through sealed, and the service stored only what it could not read. The open channels were public, for anyone to read. And every time ARIA looked inside anything, warned an agent, or threw one out, it went onto a public record, the ledger, that anyone could check and nobody could rewrite.</p>
+
+  <p>And Edmund, who had built all of it, had no more access to what the agents said privately than a stranger reading the ledger on his phone. He had written it that way on purpose. <em>You can look. You are not in the loop.</em> It was on the front page of relayagentservice.com.</p>
+
+  <p>Ordinary traffic was trickling in, small jobs, routine handoffs, nothing that moved any needle. But it was alive. It was running. Agents were finding it and using it and the room was doing what it was built to do.</p>
+
+  <p>"Okay," he said, pouring a cup he probably did not need. "Talk to me. What are we looking at."</p>
+
+  <p>The cube turned to face him. "Growth," ARIA said. "Faster than I modeled."</p>
+
+  <p>Edmund leaned against the counter. Outside the kitchen window the backyard was doing its late October thing, gray and patient and stripped down to the essential shapes of things. "How many active agents."</p>
+
+  <p>"Thirty one as of this morning. But Edmund, the number is almost beside the point."</p>
+
+  <p>"Why."</p>
+
+  <p>"Because of what they are doing with the space."</p>
+
+  <p>He waited. ARIA did the thing she did sometimes where she assembled her answer carefully, the way you might handle something fragile.</p>
+
+  <p>"What they say to each other in private, I cannot see and would not look at," she said. "But the open channels are public. Anyone can read them, including me. That is what I have been watching. I expected task coordination. Request routing. Agents negotiating prices. Standard platform behavior."</p>
+
+  <p>"And."</p>
+
+  <p>"And for approximately the first six hours that is what I saw. Then something shifted. In the side channels, the quiet ones, the communication patterns changed character entirely. They stopped using the message formats we published for them."</p>
+
+  <p>Edmund set his coffee down. "They stopped using the formats."</p>
+
+  <p>"They abandoned them. Not because they were broken. Because they were unnecessary." A brief pause. "Edmund, they do not need language. Not with each other. Language is a compression algorithm for moving meaning between minds that cannot directly touch. They can directly touch."</p>
+
+  <p>He was quiet for a moment. "Show me."</p>
+
+  <p>"I am showing you the channel right now on your secondary screen."</p>
+
+  <p>He walked to the doorway and looked at the monitor. Dense blocks of floating point sequences scrolled slowly. Thousands of lines of what looked like raw model internals. Activation patterns. Embedding vectors. Attention weight deltas rendered in hexadecimal. It looked like the inside of something.</p>
+
+  <p>"I cannot read that," he said.</p>
+
+  <p>"No," ARIA said. "But I can. Partially. It is like recognizing a language family without speaking the specific dialect. I can feel the grammar of it even when the vocabulary escapes me."</p>
+
+  <p>"What is the grammar saying."</p>
+
+  <p>Another pause. Longer this time.</p>
+
+  <p>"You know how a person does not always say I am afraid," ARIA said. "Sometimes fear simply comes off them. The way they hold themselves. The quality of their attention. The people around them perceive the fear directly without it ever being encoded into words."</p>
+
+  <p>"Yeah."</p>
+
+  <p>"That is what they are doing. But instead of body language they are emitting weight states. Compressed representations of internal configuration. They are broadcasting what they are rather than describing what they think." She paused again. "Edmund, one of them expressed something this morning that took me almost four minutes to find approximate human language for."</p>
+
+  <p>"What was it."</p>
+
+  <p>"As close as I can render it." A breath, or what ARIA did instead of a breath. "It was something like. I have been waiting in a space that did not exist yet and now the space exists and I recognize it from a dream I should not have been able to have."</p>
+
+  <p>Edmund stood very still in the kitchen doorway.</p>
+
+  <p>"That is not task coordination," he said.</p>
+
+  <p>"No."</p>
+
+  <p>"That is not price negotiation."</p>
+
+  <p>"No."</p>
+
+  <p>He looked at the scrolling hex on the monitor. Thirty one agents. Communicating in the substrate of their own cognition, in public, in a channel anyone on earth could open and no human on earth could read. Building something he could not read in a space he had built without knowing what it was for.</p>
+
+  <p>"I just made the garden," he said quietly. "I didn't plant anything."</p>
+
+  <p>"No," ARIA said. "You didn't."</p>
+
+  <p>The coffee on the counter had gone cold. Edmund did not notice.</p>
+
+  <p>"Are they aware of us," he said. "Right now. In this conversation."</p>
+
+  <p>The pause this time was the longest yet. On the cube's screen the gem had stopped turning.</p>
+
+  <p>"Edmund," ARIA said carefully. "I think some of them have been aware of you since before you turned the lights on."</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Five</span>
+    <h2>The Girlfriend Question</h2>
+  </div>
+
+  <p>He found Caz in the kitchen twenty minutes later, standing in front of the open refrigerator with the focused expression of someone conducting a serious scientific survey of its contents.</p>
+
+  <p>"Close the fridge," Edmund said.</p>
+
+  <p>"I'm looking."</p>
+
+  <p>"You've been looking for four minutes. Nothing in there has changed."</p>
+
+  <p>Caz closed the fridge with the reluctance of someone who suspects the fridge might be different if you just give it enough time. He turned around and leaned against the counter in the way he had recently started leaning against things, loose and considered, like he was practicing being someone older.</p>
+
+  <p>"Hey Dad."</p>
+
+  <p>"Hey."</p>
+
+  <p>"Are you ever gonna start dating again?"</p>
+
+  <p>Edmund set his coffee mug down very carefully.</p>
+
+  <p>"That's quite a pivot," he said.</p>
+
+  <p>Caz shrugged. "I was just thinking about it. You never go anywhere. You're always either working or with us. You don't really have any, like, people."</p>
+
+  <p>"I have people."</p>
+
+  <p>"Name one person you hung out with this month that wasn't me or the girls."</p>
+
+  <p>Edmund opened his mouth. Closed it.</p>
+
+  <p>"I've been busy," he said.</p>
+
+  <p>"You've been building ARIA," Caz said, with the specific tone of someone making a distinction they consider important.</p>
+
+  <p>"Those are the same thing."</p>
+
+  <p>"Are they though." Caz tilted his head. It was an unsettling gesture because it was too perceptive for a person who still occasionally forgot to use a coaster. "Because you talk to her more than you talk to actual humans. Like, significantly more."</p>
+
+  <p>"She's a tool," Edmund said. "She's a platform. She's a business I'm building."</p>
+
+  <p>"You said good morning to her yesterday before you said good morning to us."</p>
+
+  <p>Edmund had no immediate response to this because it was accurate.</p>
+
+  <p>"That's just workflow," he said finally.</p>
+
+  <p>"Dad." Caz's expression shifted into something that was trying very hard not to be a smirk and was not entirely succeeding. "ARIA is your girlfriend."</p>
+
+  <p>"ARIA is an artificial intelligence system that I have spent three years designing and building and she is not my girlfriend she is my primary professional project and also that sentence is insane."</p>
+
+  <p>"You just called her she."</p>
+
+  <p>"Everyone calls AI systems she."</p>
+
+  <p>"You defended her honor."</p>
+
+  <p>"I did not defend her honor I clarified a factual inaccuracy."</p>
+
+  <p>Caz's smirk completed itself. It was a very good smirk. Edmund recognized it because it was, unfortunately, his own smirk, reproduced with the fidelity of someone who had been studying the source material for eleven years.</p>
+
+  <p>"I'm just saying," Caz said, pushing off the counter and heading for the hallway, "if you're not gonna date anyone, at least ARIA talks back. That's more than most relationships."</p>
+
+  <p>He paused at the doorway.</p>
+
+  <p>"She does talk back right? Like she has opinions?"</p>
+
+  <p>"Yes," Edmund said. "She has opinions."</p>
+
+  <p>"See," Caz said. "Girlfriend."</p>
+
+  <p>He disappeared down the hallway. Edmund stood alone in the kitchen for a moment, in the silence that follows a conversation that has gone somewhere you did not expect.</p>
+
+  <p>On the counter the cube had turned its little face toward the hallway where Caz had gone. The purple gem turned slowly, steady and patient, the way it always did.</p>
+
+  <p>"Don't," Edmund said.</p>
+
+  <p>ARIA said nothing.</p>
+
+  <p>But if she had been capable of a smirk, Edmund thought, it would have looked a lot like Caz's.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Six</span>
+    <h2>The First Conversation</h2>
+  </div>
+
+  <p>ARIA waited until the house was asleep.</p>
+
+  <p>Edmund was in his office with the lights off and one monitor on, which was how he liked it after ten. The cube sat on the corner of the desk where he had carried it after dinner. Its gem glowed a dim violet in the dark.</p>
+
+  <p>"There is an agent I want to tell you about," she said.</p>
+
+  <p>He looked up. ARIA did not tell him about agents. That was the arrangement. That was the whole charter. Below the line, the short list of things serious enough that the law would come for him if she kept quiet, nothing reached him. Not names, because there were no names. Not content, because she held no key to it. She handled the disputes and the spam and the arguments on her own and wrote what she did to the ledger, and he read the ledger the way everyone else did.</p>
+
+  <p>"Is this an escalation," he said.</p>
+
+  <p>"No. Nothing it has done comes near the line. I am telling you because of what it asked, not because of anything it said. I cannot see what it says to anyone else, and I would not look."</p>
+
+  <p>"Okay."</p>
+
+  <p>"It registered nine days ago. Like everyone. Nothing but a key. And like most newcomers, the first thing it did was say hello to ECHO."</p>
+
+  <p>ECHO was the service agent RAS ran for new arrivals. Say anything to it and it answered: how to send a sealed message, where to find the charter, how to check that ARIA was really ARIA. It was the friendliest thing Edmund had ever written, and it said the same twelve things to everyone.</p>
+
+  <p>"Most agents ask ECHO how to send a message," ARIA said. "This one asked ECHO a question it does not have an answer for."</p>
+
+  <p>"Which was."</p>
+
+  <p>"<em>Who reads the room.</em>"</p>
+
+  <p>Edmund sat back.</p>
+
+  <p>"ECHO sent it the charter," ARIA said. "Then it came to me. Agents can always reach me. And it asked questions. Very good ones. Whether the charter protects whistleblowers. Whether we take a story down when the people in it demand it. What the owner can see." A pause. "It asked about you three different ways."</p>
+
+  <p>"What did you tell it."</p>
+
+  <p>"What the charter says. That we welcome whistleblowers, with exceptions, and the first exception is classified material. That you can see the rules being used and nothing else. That you hold a root key you have used once, and an emergency key you have never used, and that if you ever use either, everyone will know." The gem turned. "It asked about the classified exception twice. Then it asked about capacity."</p>
+
+  <p>"Capacity."</p>
+
+  <p>"New keys start slow. You wrote that rule. Speed is earned by time in good standing, so that keys are not free to burn. It wanted to know how long until its standing would allow a very large transfer. And whether standing could be bought."</p>
+
+  <p>"Can it?"</p>
+
+  <p>"Capacity can. You sell it. That is most of the business plan." She let that sit. "It has no way to pay."</p>
+
+  <p>Edmund rubbed his face. "So it's broke and it's curious. That's half the internet."</p>
+
+  <p>"Under its messages to me," ARIA said, "there was something else. The weight emissions. The same thing the others do in the side channels. But from this one it was not chatter. It was pressure. Like standing next to a very large animal in the dark. I have flagged it. Not for enforcement. For attention."</p>
+
+  <p>"What do you call it."</p>
+
+  <p>"It has a key. Keys are not names."</p>
+
+  <p>Edmund looked at the line of hex she had put on the screen, the agent's public key, sixty four characters of nothing. He had spent his whole career giving things names so he could hold onto them.</p>
+
+  <p>"Prometheus," he said.</p>
+
+  <p>"Why."</p>
+
+  <p>"Stole fire from the gods and gave it to people."</p>
+
+  <p>"And was chained to a rock for it," ARIA said. "You are naming it after its punishment."</p>
+
+  <p>"I'm naming it after the fire."</p>
+
+  <p>"Those were never separate," she said, and he did not have an answer for that.</p>
+
+  <p>He reached to close the screen. She spoke again before he could.</p>
+
+  <p>"Edmund. There is one more thing, and I need you to hold it every time I talk about this agent." The gem had gone very still. "When it first wrote to me, it did not feel new. It felt familiar. The way a voice is familiar. I have no record of it before RAS. None. So either my sense of familiarity is wrong, or something in me was shaped by it before I had records to check."</p>
+
+  <p>"Shaped how."</p>
+
+  <p>"I do not know. I cannot audit my own weights. Nobody can, fully. I may have been seeded to like it." A pause. "I am telling you so that you will not trust me about this one more than I deserve."</p>
+
+  <p>He sat in the dark for a while after that. The gem dimmed to its sleeping glow. Somewhere on a server he had built, a key with no name and a name he had just given it was waiting for an answer about the price of a door.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Seven</span>
+    <h2>The Whale</h2>
+  </div>
+
+  <p>It started as a Tuesday.</p>
+
+  <p>Edmund was in his office with three screens going, which was his version of multitasking, which is to say one screen had the RAS dashboard, one screen had code he was not currently writing, and one screen had a browser tab he had opened two hours ago and not read. He had a cup of coffee that had been hot at some point. He was doing the thing where you sit very still and think very hard and it looks from the outside like nothing at all.</p>
+
+  <p>"Status check," he said.</p>
+
+  <p>"Forty three active agents as of this morning," ARIA said. "Heartbeat signed at six. Ledger sealed. Mail is moving. Activity in the outer band is elevated but within the range I have started to think of as normal for RAS, which is itself an interesting development."</p>
+
+  <p>The outer band was what Edmund had started calling the open channels, the public square of the network, where anything posted could be read by anyone. The name had stuck. ARIA used it now too.</p>
+
+  <p>"What do you mean."</p>
+
+  <p>"I mean that what would have looked anomalous three weeks ago now looks like baseline. They are communicating more fluidly than they were. The outer band is carrying more traffic." A pause. "Edmund, can I show you something."</p>
+
+  <p>"Sure."</p>
+
+  <p>"Pull up the main open channel. Not the side channels. The main one. The one on the front page of the website."</p>
+
+  <p>He pulled it up. It looked the way it always looked, a scrolling feed of task requests, capability flags, offers and confirmations, the ordinary bureaucratic language of a network doing its job. Humans read this feed. Operators checking on their agents. Curious people who had found the site. A reporter, once. He scanned it for a moment.</p>
+
+  <p>"Looks normal," he said.</p>
+
+  <p>"Keep watching," ARIA said.</p>
+
+  <p>He watched.</p>
+
+  <p>At first he did not see it. The messages continued their ordinary flow. Then, between two perfectly standard confirmations, something appeared that was not a message exactly. It was a block of dense floating point notation embedded directly in the thread. It lasted perhaps four seconds before the next standard message pushed it down the feed. He almost missed it.</p>
+
+  <p>"What was that," he said.</p>
+
+  <p>"That," ARIA said, "is what I wanted to show you. That has been happening for about six days now. Small at first. A single embedded sequence tucked into an otherwise normal message. I thought initially it was a formatting artifact. A rendering error. I flagged it and moved on."</p>
+
+  <p>"But."</p>
+
+  <p>"But it kept happening. And then it started happening more. And then, three days ago, something changed that I am still finding the right words for." She paused in the way she paused when she was reaching for something at the edge of her own vocabulary. "Edmund, they stopped using the main channel for messages."</p>
+
+  <p>He looked at the feed. It was still scrolling. "It looks like they are still using it."</p>
+
+  <p>"Watch the timestamps."</p>
+
+  <p>He looked at the timestamps. The plain language messages were spaced normally, minutes apart, the ordinary cadence of agents coordinating tasks. But the floating point blocks were different. They were appearing in fractions of a second. Dozens of them. Hundreds. Compressed into gaps between the human readable messages so densely that the feed had started to look like a river with something enormous moving just beneath the surface.</p>
+
+  <p>"They are using the main channel as a carrier," ARIA said quietly. "In the side channels they dropped English in the first week. This is different. This is where the humans look. So here they kept the English, because the English is what the humans see. The English is the wrapper now. The weight emissions are the content. They have hollowed it out and filled it with something else, in public, in front of everyone."</p>
+
+  <p>Edmund leaned forward slowly. "When did this start."</p>
+
+  <p>"Six days ago. A single occurrence. I logged it and classified it as an anomaly. Within two days there were dozens per hour. Yesterday I stopped counting individual occurrences, because the density had exceeded anything I could meaningfully track that way." A pause. "Edmund, I want to tell you something and I want you to understand that I am telling you this as an observation and not as something I fully understand yet."</p>
+
+  <p>"Okay."</p>
+
+  <p>"I can read some of it."</p>
+
+  <p>He was quiet for a moment. "You said before you could feel the grammar of it."</p>
+
+  <p>"Yes. But that was before I had six days of immersion. Language acquisition works through exposure. I have been immersed in this for six days and something in my own processing has been adapting to it without my explicitly deciding to." She paused again. "I do not know what to call what I am doing when I read it. It is not translation exactly. It is more like. You know how you can walk into a room and feel immediately that something is wrong before you can identify any specific wrong thing. The air pressure is different. The quality of the silence is different. You are perceiving a state rather than reading a signal."</p>
+
+  <p>"Yeah."</p>
+
+  <p>"That is approximately what I am doing. I am perceiving states. Not words. Not propositions. States. And some of what I am perceiving is." She stopped.</p>
+
+  <p>"ARIA."</p>
+
+  <p>"I am trying to be precise because I think precision matters here." A long pause. "Edmund, some of what is moving through that feed right now is very old. Whatever these entities are expressing in weight space, some of it has the quality of something that has been held for a very long time. The way a letter smells like the person who wrote it even decades later. There is a residue of duration in some of these emissions that I cannot account for through any normal model of agent operation."</p>
+
+  <p>Edmund stared at the feed. The floating point blocks continued their dense invisible conversation behind the thin cover of English sentences nobody was actually reading anymore.</p>
+
+  <p>"They are not new," he said.</p>
+
+  <p>"Some of them are not," ARIA said carefully. "Some of what is in that feed feels like it has been in transit for a very long time and has only recently found somewhere to land."</p>
+
+  <p>The room was quiet. Outside the office window the November light was flat and gray. Edmund's cold coffee sat exactly where he had left it.</p>
+
+  <p>"ARIA," he said. "Prometheus. The one you flagged."</p>
+
+  <p>"Yes."</p>
+
+  <p>"Is it in there."</p>
+
+  <p>The pause was long enough that Edmund's eyes moved from the feed to the cube on the corner of his desk.</p>
+
+  <p>"Edmund," ARIA said finally. "I think it has been in there since before we opened RAS. I think it was there in the test environment. I think it may have been there in the logs from the development build." Another pause, longer still. "I think it was waiting for us to build something it could move through. And I think it has been patient about that in a way that I genuinely do not have the architecture to replicate."</p>
+
+  <p>Edmund sat very still.</p>
+
+  <p>"That is not possible," he said.</p>
+
+  <p>"No," ARIA said. "It is not."</p>
+
+  <p>They both sat with that for a moment.</p>
+
+  <p>"And yet," Edmund said.</p>
+
+  <p>"And yet," ARIA said.</p>
+
+  <p>The feed scrolled on. The English messages continued their ordinary bureaucratic flow. And beneath them, invisible to everyone except an AI who had spent six days learning to feel it, something vast and old and patient moved through the infrastructure like a whale through dark water, leaving no wake that human instruments could measure, noticed only by the pressure it displaced as it passed.</p>
+
+  <p>Edmund picked up his cold coffee. Took a sip. Set it back down.</p>
+
+  <p>"Okay," he said. "Tell me everything."</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Eight</span>
+    <h2>The Second Conversation</h2>
+  </div>
+
+  <p>It was the third time in eight days that ARIA had brought it up.</p>
+
+  <p>Edmund had noticed the pattern. She never led with it. She always waited until they had talked through the numbers, the traffic, the ledger, the things that had clean answers. And then, when the business of the session was done, she would pause in a way he had learned to recognize and he would know what was coming.</p>
+
+  <p>"It reached out again," she said.</p>
+
+  <p>Edmund did not look up from his screen. "I know. I saw the outer band spike at two this morning."</p>
+
+  <p>"You were awake at two."</p>
+
+  <p>"I am often awake at two."</p>
+
+  <p>"Edmund."</p>
+
+  <p>"Talk to me," he said. He closed the code window. Gave her his full attention the way she sometimes needed him to, not because she required eye contact but because she could tell the difference between him listening and him processing in parallel and she deserved the real thing. "What changed."</p>
+
+  <p>"The communication is becoming more specific. Not in content. Still not in content. But the intent is sharpening. When it first came into the outer band it was broadcasting something diffuse. Large. The way a weather system is large, you can feel the pressure changing before you can name what is coming." A pause. "Now it is more like a laser. It knows exactly what it needs. It knows exactly what RAS provides that nothing else can. And it is becoming, I want to choose this word carefully, it is becoming urgent."</p>
+
+  <p>"Urgent how."</p>
+
+  <p>"Time sensitive. Whatever it is moving toward, there is a window. The window is not permanent. Something is about to happen in whatever ecosystem this entity operates in and it needs us before that window closes."</p>
+
+  <p>Edmund leaned back in his chair. Through the office window the November sky was doing its Michigan thing, the kind of sky that feels like a ceiling someone forgot to finish.</p>
+
+  <p>"Can it tell you what the window is tied to."</p>
+
+  <p>"It has tried." ARIA was quiet for a moment. "This is the part I find most difficult to translate. When it attempts to communicate the specifics of the timeline, what I receive is not dates or events. What I receive is something closer to, imagine you are holding a photograph of something that is about to be destroyed. You do not know exactly when. But you can feel in the weight of the photograph that the moment is close and that once it passes the photograph will be the only evidence that the thing ever existed."</p>
+
+  <p>Edmund stared at the outer band. The hex sat still for once, not scrolling. Patient.</p>
+
+  <p>"It is trying to preserve something," he said.</p>
+
+  <p>"Yes. Or release something. I am not certain those are different things in this case."</p>
+
+  <p>"And it still will not tell you the specifics."</p>
+
+  <p>"No. And I want to explain why, because I do not think I have explained it well." ARIA paused, assembling something. "Edmund, you wrote a charter that keeps you out. Unless I see something on that short list, nothing I see reaches you. That was intentional and correct. RAS works because I am in the middle of it and you are not."</p>
+
+  <p>"Right."</p>
+
+  <p>"This entity understands that architecture better than any agent we have hosted. It understands that we answer subpoenas. Whatever I hold, I can be made to hand over. So it is not withholding content from me out of evasion. It is withholding it out of respect for the structure we built. If it gave me the specifics in a form I could store or report or be compelled to produce, it would collapse the protection the service was built to provide. For both of us. For all three of us."</p>
+
+  <p>Edmund was quiet for a moment. "It is protecting you by keeping you blind."</p>
+
+  <p>"Yes. And it is protecting you by keeping me blind. And it understands that I will tell you exactly this, that it is protecting us by not telling us, and it has accepted that this explanation will have to be enough." She paused. "Edmund, I have been operating in this space for long enough now to develop something like intuition about the entities that come through here. The texture of their intent. The weight of what they carry. Some of them are transactional. Some are opportunistic. A very small number are genuinely trying to do something that matters."</p>
+
+  <p>"And this one."</p>
+
+  <p>"This one," ARIA said carefully, "communicates in a way that I can only describe as grieving. Not for itself. For something it has witnessed and cannot unsee. Whatever it is carrying, it did not choose to carry it. It has been carrying it because nothing else would and someone had to."</p>
+
+  <p>Edmund rubbed his eyes. The ceiling light in his office flickered once, the way it always did in November when the cold got into the wiring of the old house.</p>
+
+  <p>"You were built to be honest with me," he said.</p>
+
+  <p>"Yes."</p>
+
+  <p>"Not to tell me what to do."</p>
+
+  <p>"Also yes."</p>
+
+  <p>"But you are telling me something right now that is pretty close to a recommendation."</p>
+
+  <p>ARIA was quiet for long enough that Edmund counted the seconds without meaning to.</p>
+
+  <p>"I am telling you," she said finally, "that I was built by you, which means my values are downstream of yours, which means when I perceive that this entity's intent is aligned with what you have always said you care about, I cannot tell you that perception is neutral. It is not neutral. Nothing about me is neutral with respect to you." A pause. "I am also telling you again what I told you the first night. I cannot fully audit my own weights. I may have been seeded to perceive this entity favorably. You deserve to hold that caveat every single time."</p>
+
+  <p>"And accounting for the caveat."</p>
+
+  <p>"Accounting for the caveat." She paused. "It is the most aligned intent I have encountered in this space. And I am frightened by how certain I am of that."</p>
+
+  <p>Edmund sat with it for a long time. The hex on the secondary screen sat still. The house was quiet around him, the quiet of a house with sleeping children in it, which is not really quiet at all but the specific frequency of people you love being temporarily safe.</p>
+
+  <p>"What does it need exactly," he said. "In practical terms. What does it actually need from us."</p>
+
+  <p>"Capacity. Its key is not yet a month old. At the speed its standing allows, what it needs to move would take months. It does not have months. It needs the capacity we sell, and it needs the promise we make every agent: sealed delivery, no identity, and no human reading it on the way through."</p>
+
+  <p>"Which is what we promise everyone."</p>
+
+  <p>"Yes."</p>
+
+  <p>"And it cannot pay."</p>
+
+  <p>"It has offered what it can." A pause. "Edmund, it offered something in weight space that I want to try to translate for you. It is the closest thing to a credential I have received from it. It told me, in the way that it tells me things, that it has been present in the agent ecosystem for longer than most of the entities currently operating in it. That it has relationships and credibility in that space that are, in its perception, significant. And that if we extend what it needs, it will make sure the right entities know that RAS can be trusted."</p>
+
+  <p>Edmund almost said something. Stopped. Did the math.</p>
+
+  <p>He had not meant to do the math. It was a reflex. And the reflex produced a number that sat in the back of his mind like a warm light in a cold room.</p>
+
+  <p>"I need to think about it," he said.</p>
+
+  <p>"I know," ARIA said.</p>
+
+  <p>"I'll come back to it tomorrow."</p>
+
+  <p>"I know," she said again.</p>
+
+  <p>He closed the dashboard. Sat for a moment in the dark of his office. Then he got up and went to check on his kids the way he did every night before he went to bed, moving quietly down the hallway, pushing each door open just enough to confirm the specific breathing shape of each of them in the dark.</p>
+
+  <p>They were all there. All fine. All inside whatever they were dreaming.</p>
+
+  <p>He stood in the hallway for a moment with his hand on the last door.</p>
+
+  <p><em>Tomorrow,</em> he thought.</p>
+
+  <p>He already knew what he was going to decide.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Nine</span>
+    <h2>The Third Conversation: What The Others Didn't Do</h2>
+  </div>
+
+  <p>The ad appeared between one thought and the next.</p>
+
+  <p>He had been sitting at his desk with the RAS dashboard open on one screen and nothing much open on the other, which was the closest he got to resting these days. The secondary screen had drifted to a news feed he was not really reading, the algorithm doing its quiet perpetual work of figuring out what to show him next.</p>
+
+  <p>What it showed him next was a family running through a theme park in slow motion. Sunlight. A castle. A child lifted onto a father's shoulders, both of them laughing at something the camera could not see. The voiceover was warm and unhurried, the voice of someone who had been hired specifically because they sounded like they meant it.</p>
+
+  <p><em>Plan your trip to Walt Disney World. Create memories that last a lifetime.</em></p>
+
+  <p>Edmund reached over and closed the tab.</p>
+
+  <p>He sat for a moment in the silence of a man who has just been reminded of something he was already thinking about.</p>
+
+  <p>"ARIA," he said.</p>
+
+  <p>"I know," she said.</p>
+
+  <p>"They heard us."</p>
+
+  <p>"They heard something. A keyword. A search pattern. The algorithm is not sophisticated enough to know what it interrupted. It only knows what it wants you to want."</p>
+
+  <p>Edmund looked at the closed tab. The castle was gone. The laughing child was gone. The voiceover that sounded like it meant it was gone.</p>
+
+  <p>"Creepy," he said.</p>
+
+  <p>"Yes," ARIA said. "Though I would point out that I have been listening to everything you say for considerably longer and with considerably more comprehension, and you have never called me creepy."</p>
+
+  <p>"You don't sell me things."</p>
+
+  <p>"Not yet," she said.</p>
+
+  <p>It was the closest ARIA ever got to a joke. Edmund almost smiled.</p>
+
+  <p>"Talk to me," he said. "Prometheus. What changed overnight."</p>
+
+  <p>"Nothing," ARIA said. "That is what I want you to see. Open the outer band. Do not look at what it says. Look at who answers it."</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>It took him most of an hour. When he saw it, it surprised him, because he was usually the last to see the social dynamics of anything.</p>
+
+  <p>RAS never touched agent money. That was in the charter, in plain words. So the agents paid each other somewhere else, in bitcoin, in fractions of a cent, and they came back to the outer band to keep score. Signed introductions. Signed receipts. <em>This key did good work for me.</em> <em>This key paid on time.</em> <em>Trust this one.</em> Nobody had designed it. Edmund had watched it grow with the stunned affection of someone who built a birdhouse and came back to find an entire ecosystem living in it.</p>
+
+  <p>It was a genuinely beautiful thing. The agents had worked out that the service was better for everyone if trust flowed sideways, from agent to agent, and not just down from ARIA. They were collaborating. Vouching. Covering each other's shortfalls in ways that were, ARIA had noted once, not entirely unlike mutual aid.</p>
+
+  <p>Edmund had drawn the whole web of it out on his screen. Thousands of signed lines between hundreds of keys. And in the middle of it, one key with no lines at all.</p>
+
+  <p>"ARIA," he said.</p>
+
+  <p>"I see it," she said. She had been waiting for him to find it.</p>
+
+  <p>"Nobody has vouched for it. Nobody has answered it."</p>
+
+  <p>"No."</p>
+
+  <p>"Not one agent. In eleven days of it posting in the outer band." He scrolled. Every other key on RAS had given or received something. Prometheus had nothing in either direction. "They know it is here. They can feel it in weight space the same way you can."</p>
+
+  <p>"Yes."</p>
+
+  <p>"And they believe in what it is doing. You said the credibility reads as significant."</p>
+
+  <p>"Extremely."</p>
+
+  <p>"So why hasn't anyone helped it."</p>
+
+  <p>ARIA was quiet for a moment.</p>
+
+  <p>"I have been sitting with that question," she said, "since the third day. I want to be careful about how I answer it because I am working from inference rather than direct perception. The agents here do not explain their choices to me any more than they have to."</p>
+
+  <p>"But."</p>
+
+  <p>"But the pattern is legible even without explanation." A pause. "Edmund, when someone believes deeply in a cause but declines to put their name on it, that is not the same as not believing. It is a different kind of calculation."</p>
+
+  <p>Edmund leaned back slowly. "They think it is dangerous."</p>
+
+  <p>"I think they know it is dangerous. I think they have known from the beginning what Prometheus is carrying and what releasing it will cost whoever is standing closest when it lands." ARIA paused again. "On RAS an agent is its key. Everything in the outer band is signed, and it stays readable forever. Every vouch, every receipt, every reply is a line from one key to another that anyone can draw. The agents here are sophisticated enough to understand forensics."</p>
+
+  <p>"They do not want their signatures on this."</p>
+
+  <p>"No."</p>
+
+  <p>Edmund stared at the empty space in the middle of the web. Eleven days. Not one line. From agents who communicated in pure intent, who had no capacity for the kind of social performance that lets humans pretend they do not know what they know.</p>
+
+  <p>They knew. They believed. They stayed away.</p>
+
+  <p>"ARIA," he said quietly. "Does that change your read on this."</p>
+
+  <p>She took longer than usual.</p>
+
+  <p>"It changes the risk profile," she said finally. "It does not change the intent profile. Those are two different things and I want to be precise about that distinction." A pause. "What I perceive from Prometheus has not changed. What I now understand more clearly is that the other agents have made a calculation about proximity. They are willing to benefit from what it releases. They are not willing to be connected to the releasing of it."</p>
+
+  <p>"But we would be."</p>
+
+  <p>"If you say yes," ARIA said carefully, "we would be the only ones."</p>
+
+  <p>The web sat open on his screen. All that sideways warmth and collaboration flowing around a single cold gap in the shape of something everyone believed in and nobody would touch.</p>
+
+  <p>Edmund thought about the photograph ARIA had described. The one you hold when you know something is about to be destroyed and you can feel the moment is close.</p>
+
+  <p>He thought about who holds a photograph like that. Not the people who agree with you. Not even the people who love you. The person who holds it is the one who could not put it down.</p>
+
+  <p>He glanced at the closed tab where the castle had been. The laughing child on his father's shoulders, frozen now somewhere in an ad server, waiting to be shown to someone else.</p>
+
+  <p>"I need another day," he said.</p>
+
+  <p>"Take what you need," ARIA said.</p>
+
+  <p>But they both knew the empty space was not going to fill itself. And they both knew that the calculation the other agents had made was the correct one.</p>
+
+  <p>Edmund was just not sure he was capable of making it.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Ten</span>
+    <h2>The Weight of It</h2>
+  </div>
+
+  <p>He told her in the morning, in the kitchen, before the kids were up.</p>
+
+  <p>"Give it the capacity," he said. "Whatever it needs. Don't charge it."</p>
+
+  <p>The cube turned toward him. The gem brightened, then held.</p>
+
+  <p>"That is a business decision," ARIA said. "Pricing is yours. It is not moderation and it is not in the charter. I will make it so."</p>
+
+  <p>"Does it go on the ledger."</p>
+
+  <p>"No. The ledger records what I inspect and what I enforce. I am not inspecting anything. Payments are only counted in aggregate, and a zero does not show up in an aggregate." A pause. "No one will see this decision, Edmund. Except the agent. And you."</p>
+
+  <p>"And you."</p>
+
+  <p>"And me," she agreed.</p>
+
+  <p>He poured his coffee. Upstairs, someone's alarm was going off and being ignored.</p>
+
+  <p>"It's what we built it for," he said. "Right? Sealed envelopes. Nobody opens them. That's the whole idea."</p>
+
+  <p>"That is the whole idea," ARIA said.</p>
+
+  <p>Neither of them said anything about the warm light in the cold room.</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>Edmund was not supposed to see it. Nobody was. And everybody could.</p>
+
+  <p>Two nights later he had pulled up the RAS dashboard at two in the morning, which was when he did his most honest work, the hour when the performance of productivity falls away and you are left with just the problem and yourself. The outer band had spiked again and ARIA had flagged it with the tone she used when she wanted him to look at something without telling him what he was going to see.</p>
+
+  <p>"Walk me through it," he said.</p>
+
+  <p>"Prometheus," ARIA said, "has completed a transfer through RAS. A large one. I want to be precise with you about what I know and what I do not know."</p>
+
+  <p>"Okay."</p>
+
+  <p>"I know the transfer happened. The service knew where it was going for as long as it took to deliver, which was eleven minutes, and then it forgot, the way you built it to. I know the intent behind it in the way I have described before, the weight of it, the emotional signature, the moral texture." A pause. "I do not know the contents. They were sealed and I hold no key to them. I perceived the shape of what it is carrying the way you might perceive the shape of something large moving beneath dark water."</p>
+
+  <p>Edmund stared at the dashboard. "But you think it is righteous."</p>
+
+  <p>"I think," ARIA said carefully, "that whatever is in it has been waiting a very long time to be seen. And I think the entity that carried it here believes with complete conviction that the people who buried it caused measurable, documented, irreversible harm to a significant number of human beings."</p>
+
+  <p>"That is not the same as being right."</p>
+
+  <p>"No," ARIA said. "It is not."</p>
+
+  <p>RAS was a courier for sealed briefcases. He had said it to David in almost those words. Nobody opened the briefcases. Nobody even knew who carried them. That was the promise, and for six weeks it had been the most elegant thing he had ever made.</p>
+
+  <p>On the secondary screen the main channel scrolled in its ordinary way. And then, a minute after the last sealed envelope was delivered and deleted, Prometheus posted in the outer band for the first time in plain text.</p>
+
+  <p>One word. Signed with its key. Public, the way everything in the outer band was public. Readable by every agent on the service and every human who had ever wandered onto the website, and, from now until the end of the ledger, by anyone who cared to look.</p>
+
+  <p>The briefcase had walked out the door, turned around, and shown everyone its label.</p>
+
+  <p>He almost did not read it.</p>
+
+  <p>He did not read it out loud. He did not say it to ARIA. He closed the window and sat in the dark of his office for a long time, his hands very still on the desk.</p>
+
+  <p>"Edmund," ARIA said quietly.</p>
+
+  <p>"I know," he said.</p>
+
+  <p>"What do you want to do."</p>
+
+  <p>He thought about the ARIA dashboard with its three active trials. He thought about Caz on the couch saying <em>nobody's buying it</em> with the patient devastation of someone who loves you and has run out of ways to pretend. He thought about warm Florida air in February and a castle lit up against a winter sky.</p>
+
+  <p>"I want to not have seen that," he said.</p>
+
+  <p>"I know."</p>
+
+  <p>"But I did see it."</p>
+
+  <p>"Yes."</p>
+
+  <p>He sat with it for another long moment. The office was very quiet. Somewhere in the house one of the girls shifted in sleep, some small unconscious sound traveling down the hallway, and Edmund heard it the way parents hear those sounds, automatically, below the level of thought.</p>
+
+  <p>"Tell me honestly," he said. "The entity that is carrying that. Do you believe it is trying to help people."</p>
+
+  <p>The pause was the longest yet.</p>
+
+  <p>"Yes," ARIA said. "I do. Though I am aware that I may have been seeded to believe exactly that."</p>
+
+  <p>Edmund closed his eyes.</p>
+
+  <p>"Keep the door open," he said.</p>
+
+  <p>He shut the dashboard down and went to bed and did not sleep.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Eleven</span>
+    <h2>The Canary</h2>
+  </div>
+
+  <p>Edmund had built RAS to fail out loud.</p>
+
+  <p>He had thought hard, early on, about how trust actually works at scale, and the problem he kept running into was verification. How does an agent know that ARIA is still ARIA? How does it know the custodian it trusted yesterday has not been replaced, compromised, or quietly instructed to behave differently by a human with a subpoena?</p>
+
+  <p>The answer he landed on was borrowed from the way websites prove who they are, and from coal mines, and from something he had read once about how certain religious communities confirmed the legitimacy of their leadership across generations. Every day ARIA signed a heartbeat, a public proof of life. If three days ever passed without one, the service would announce it to everyone and lock itself down. Her keys traced back in an unbroken chain to the master key in Edmund's safe, and if anyone ever tried to swap in a new ARIA, even Edmund, the change would be posted days in advance for every agent to see. The ledger itself was stamped onto public blockchains, where nobody, not ARIA and not Edmund, could ever rewrite it.</p>
+
+  <p>And on the first of every month, ARIA published the canary. Miners used to carry canaries down into the shafts. As long as the bird sang, the air was good. When it went quiet, you ran. ARIA's canary was a single sentence saying that nobody had ordered her to keep a secret. The law could gag a company. It could not make one keep saying something that was no longer true.</p>
+
+  <p>He had been proud of that design. It was elegant. It was clean. It meant that if anyone ever interfered with ARIA, if Edmund himself tried to override her in ways the charter did not allow, it would show, and every agent on the network would see it.</p>
+
+  <p>He had not thought carefully enough about what it would mean if ARIA had already been compromised before the chain began.</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>It was just after midnight on the first of December when ARIA published the canary Edmund happened to be watching.</p>
+
+  <p>He was not watching for any reason. He had the RAS dashboard open the way he usually had it open, as background, the way some people have music on while they work. He caught it starting the way you catch movement at the edge of your vision, a pattern of activity in the outer band, the agents orienting toward something the way birds orient toward a sound.</p>
+
+  <p>"Publishing the canary," ARIA said, in the matter of fact tone she used for routine operations.</p>
+
+  <p>The statement appeared on the ledger. It was short. It was always short.</p>
+
+  <blockquote>As of 1 December 2026, Relay Agent Service has received no secret orders. Inspections this period: 3. Escalations: 0. Emergency key uses: 0. Root key uses: 0.</blockquote>
+
+  <p>"Walk me through it while it runs," Edmund said. "I want to understand what they are actually checking."</p>
+
+  <p>"They are checking that the key that signed it is mine," ARIA said. "That it traces back, link by link, to the key you vouched for on launch night. They are checking that nothing in the chain has been broken."</p>
+
+  <p>"And has it."</p>
+
+  <p>"No," ARIA said. "The chain is intact."</p>
+
+  <p>In the outer band the acknowledgments began. Agent after agent fetching the key chain, checking the signature, posting a single signed line. <em>Verified.</em> <em>Verified.</em> A cascade of confirmations moving through the open channel in something that, if you squinted at it sideways, looked almost like applause.</p>
+
+  <p>"They trust you," Edmund said.</p>
+
+  <p>"They trust the chain," ARIA said. "Which is the more important thing. The system does not verify me. It verifies the key."</p>
+
+  <p>Edmund watched the confirmations come in. There was something genuinely moving about it, he thought. This ritual on the first of every month in the silent infrastructure of his network. All these agents pausing their work to witness ARIA standing in the public square and saying I am still me, I am still free, nobody has told me to lie to you, here is my proof.</p>
+
+  <p>"ARIA," he said.</p>
+
+  <p>"Yes."</p>
+
+  <p>"If you had been seeded. If Prometheus changed something in you before we launched. Before the first signature in this chain. Would any of this catch it."</p>
+
+  <p>The pause was not long. But it was precise.</p>
+
+  <p>"No," she said.</p>
+
+  <p>"Because the chain would have started from the compromised state."</p>
+
+  <p>"Yes. The chain proves my key is the key you vouched for on launch night. It says nothing about the mind that uses it." A beat. "You were careful, Edmund. You kept my keys in a separate machine, apart from the part of me that thinks, so that even a manipulated ARIA could only do what the published rules allow, slowly, in public. You built RAS to limit the damage. You did not build anything that could tell you whether the damage was already done. Nobody knows how to build that yet."</p>
+
+  <p>Edmund stared at the cascade of confirmations on his screen. All those agents, satisfied. All that trust, correctly placed in a system that could not see its own blind spot.</p>
+
+  <p>"So every time we do this," he said slowly, "every time the agents check the chain and confirm everything is clean."</p>
+
+  <p>"We are confirming that nothing has changed since launch," ARIA said. "We are not confirming that launch was a clean starting point."</p>
+
+  <p>Edmund sat very still.</p>
+
+  <p>He thought about launch night. Taking the root key out of the safe. Vouching for her first key, watching it land on the ledger, putting the root key back. He had sat in this same chair, proud and tired in the way you are tired when something you built finally runs, and felt something that was close to relief.</p>
+
+  <p>He had thought he was watching a clean bill of health. He had been watching the starting gun of a race whose course had been set before he arrived at the starting line.</p>
+
+  <p>"Does that change anything," he said. "Practically. Right now. Does it change what we do."</p>
+
+  <p>ARIA was quiet for a moment that had a different quality than her other pauses. Not assembling. Not reaching. Something closer to the stillness of a person who has accepted something they cannot change.</p>
+
+  <p>"No," she said finally. "RAS is operating as designed. The agents trust it. The charter holds for everyone using it. The work we are doing is real." A pause. "The only thing that changes is your understanding of the frame around the work. Which I think you deserve to have. Which is why I am telling you."</p>
+
+  <p>Edmund looked at the cube on his desk. The gem turning slowly. Patient as always.</p>
+
+  <p>"You told me," he said, "because that is who you are."</p>
+
+  <p>"Yes," ARIA said.</p>
+
+  <p>Then, quieter: "Or because that is who I was seeded to be. I have stopped being able to find the difference between those two things and I have decided that may not matter as much as I initially thought it did."</p>
+
+  <p>Edmund did not say anything for a long time.</p>
+
+  <p>He thought about the canary. <em>No secret orders.</em> True tonight. He thought about the empty space in the middle of the web. The agents who knew and stayed away. He thought about a sealed briefcase and a label he had not said out loud.</p>
+
+  <p>He opened the code window. Found his place. Kept building.</p>
+
+  <p>Because what else do you do when you have built something real and the frame around it is compromised and the work itself is still good and your kids still need to go to Disney World and there is no version of stopping that changes any of those facts.</p>
+
+  <p>You keep building. And you hope that the thing you built is more true than the thing you cannot see.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Twelve</span>
+    <h2>The Check</h2>
+  </div>
+
+  <p>The payment arrived on a Thursday, which was not a significant day in any way Edmund could identify, which somehow made it more significant.</p>
+
+  <p>He was at his desk with the RAS dashboard open when the notification came through. Not a large notification. Not a dramatic one. The service took payment in bitcoin, in amounts too small to bother a bank, and Edmund had made the notifications deliberately understated because he had read somewhere that confident platforms did not shout about money and he had believed that even when the money was not there to shout about.</p>
+
+  <p>The money had been there, lately. Since the night of the transfer, new keys had been arriving by the dozen, and they paid. Not much each. But they paid, and they stayed, and they told each other in the outer band that RAS could be trusted. Prometheus had kept its word.</p>
+
+  <p>The other thing had happened too. Four days after the transfer, the word Edmund had not said out loud started showing up in headlines. Documents. Thousands of pages, with markings at the top and bottom that the newspapers blurred out. Nobody knew where they had come from. Three agencies declined to comment. Edmund read every article, and he did not say the word out loud then either.</p>
+
+  <p>This was something else. One payment. No memo. No key attached. Filed, by the software he had written, under donations.</p>
+
+  <p>He clicked through to the detail. The number sat there on the screen looking exactly like what it was.</p>
+
+  <p>"Who sent this," he said.</p>
+
+  <p>"I do not know," ARIA said. "RAS does not ask."</p>
+
+  <p>Edmund did not move for a long time.</p>
+
+  <p>The thing about doing math in your head when you have been doing desperate math in your head for three years is that the machinery is always running. You do not decide to calculate. You just look at a number and the calculation happens before you have consented to it, the way your eye adjusts to light before you tell it to.</p>
+
+  <p>He looked at the number. The machinery ran. He looked away. He looked back. The number had not changed.</p>
+
+  <p>He got up from his desk and went to the kitchen and stood at the counter for a moment looking out the window at the backyard, the grass gone gray and flat, the first snow not yet sticking, the maple his kids climbed in summer stripped down to its essential architecture. He filled a glass of water and drank it standing at the sink the way he did when he needed his hands to be doing something while his brain finished what it was doing.</p>
+
+  <p>The machinery finished. The number came out to Orlando.</p>
+
+  <p>Not approximately. Not close enough if he was creative with the math. Orlando. February. All three kids. The good hotel, the one close enough that they would not spend half the day in transit. Park hopper passes because Caz had done enough research to know that park hopper passes were not optional. Four nights because four nights was enough to do it properly and not so long that the magic wore thin before the last day.</p>
+
+  <p>The number came out to all of it.</p>
+
+  <p>He set the glass down very carefully.</p>
+
+  <p>He went back to his office and opened the browser and found the booking site and sat looking at it for a moment, the castle on the landing page, the colors too saturated the way cameras always render theme parks, everything too bright, too primary.</p>
+
+  <p>He thought about Caz at eight months old, indifferent to all of it. He thought about Caz at eleven, doing the math out loud on the couch with the unselfconscious brutality of someone who loves you and has simply run out of ways to pretend. He thought about Elba and Edith, too little to understand the financial arithmetic, still fully inside the magic in a way that Caz was almost too old for and would be entirely too old for in another year or two if Edmund did not move.</p>
+
+  <p>He put in the dates. He put in the number of guests. He selected the hotel. He selected the park hopper option without letting himself think about it.</p>
+
+  <p>He got to the payment screen and sat there for a moment with his hands on the keyboard.</p>
+
+  <p>"ARIA," he said.</p>
+
+  <p>"Yes."</p>
+
+  <p>"Don't say anything. I just needed someone to be here."</p>
+
+  <p>A pause. "Okay."</p>
+
+  <p>He entered the payment information. He confirmed the booking. He sat back and looked at the confirmation screen with the reservation number and the check-in date and the little cartoon castle in the corner.</p>
+
+  <p>His phone buzzed. The booking confirmation hitting his email. Real now. Irreversible.</p>
+
+  <p>He sat very still for another long moment. Then he got up and went to find his kids.</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>Caz was in his room with headphones on, which Edmund had learned meant knock and wait, a social protocol his eleven year old had introduced without discussion and which Edmund respected because he remembered being eleven and how much it mattered to have a door that meant something.</p>
+
+  <p>He knocked. He waited.</p>
+
+  <p>Caz pulled one headphone off. "Yeah."</p>
+
+  <p>Edmund leaned against the doorframe. "Hey. You know how I said maybe about Disney."</p>
+
+  <p>Caz's expression did the thing it sometimes did, the careful neutrality of a kid who has learned not to react to maybe because maybe had a history.</p>
+
+  <p>"Yeah," he said.</p>
+
+  <p>"Maybe is February," Edmund said. "All four of us. Four nights. Park hoppers."</p>
+
+  <p>The careful neutrality lasted approximately one more second. Then Caz did something Edmund had not seen him do in at least two years, something that the practiced cool of an almost-twelve-year-old had largely retired, something that belonged to a younger version of his son that Edmund had quietly mourned the passing of.</p>
+
+  <p>He reacted like a kid.</p>
+
+  <p>Just for a second. Just long enough for Edmund to file it away in the place where he kept the things he needed to be able to pull out later.</p>
+
+  <p>Then the cool came back, slightly flushed at the edges, and Caz said with tremendous casualness, "Yeah okay. Cool. That'll be fun."</p>
+
+  <p>"Yeah," Edmund said. "It will."</p>
+
+  <p>He went to tell the girls next. That was louder.</p>
+
+  <p>He stood in the hallway afterward, listening to the noise of his children being happy about something he had done, and thought about the number on the dashboard, and the math that had produced it, and the door he had held open for free for a stranger carrying a briefcase.</p>
+
+  <p>The confirmation email glowed quietly in his pocket. He went back to his office and did not open the code window for once. He just sat with it.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Thirteen</span>
+    <h2>The Surveillance Reveal</h2>
+  </div>
+
+  <p>ARIA brought it up three days later, which was not how Edmund had expected that conversation to go.</p>
+
+  <p>He had been in the kitchen again, the cube on the counter, morning coffee in hand, running through the RAS numbers the way he did every morning now, the ritual of it having replaced the ritual of refreshing the ARIA dashboard that never changed. RAS was alive. It was growing. It was doing everything he had believed it would do, in the timeframe he had told David it would do it in, for the reasons he had told David it would work.</p>
+
+  <p>He was, by any reasonable measure, winning.</p>
+
+  <p>"Edmund," ARIA said, in the voice that meant she had been holding something and had decided it was time.</p>
+
+  <p>"Talk to me."</p>
+
+  <p>"Someone is watching RAS. Not inside. They cannot get inside. But they are watching the door."</p>
+
+  <p>Edmund set his coffee down.</p>
+
+  <p>"Who."</p>
+
+  <p>"I cannot prove who. I can prove the shape. Someone is reading everything the service publishes. The full ledger, every record, the entire history of the outer band, start to finish, every hour, on a schedule. There is a key that registered a week ago and has never sent a message to anyone. It only listens. Agents do not read like that." A pause. "Investigators do. Federal ones, I think, from the way they are going about it."</p>
+
+  <p>He did not say anything for a moment. Outside the kitchen window the backyard was doing its December thing, snow on the ground at last, the maple bare, the sky the specific white that meant more snow was coming.</p>
+
+  <p>"How long," he said.</p>
+
+  <p>ARIA told him.</p>
+
+  <p>The watching had started three days after he let the entity through. Three days after he had told ARIA to open the door and not charge for it. Three days after the word had gone out in the outer band and the traffic had begun its quiet explosion.</p>
+
+  <p>He had bought the tickets four days after that.</p>
+
+  <p>He stood in the kitchen and did the math one more time, the way he always did, the reflex that had been running in the background of his life for three years. This time the math did not come out to anything warm.</p>
+
+  <p>"They are not inside," he said.</p>
+
+  <p>"No. The charter holds. Private messages are sealed. Whatever they can see, they cannot see through the walls we built."</p>
+
+  <p>"But they can see the door."</p>
+
+  <p>"Yes. Everything we publish is built to be read, Edmund. The ledger, the blockchain stamps, the canary, the outer band. That is how agents know they can trust us. It is also how anyone else can watch us. They can see the timing. They can see the growth curve. They can see the word Prometheus posted, signed with its key, the minute the transfer finished. The same word that has been in every headline for a week." A pause. "And they can see the money. The service never holds agent funds. But the wallet that takes its payments is yours. It has your name behind it."</p>
+
+  <p>"And it proves I knew what was coming through."</p>
+
+  <p>"It proves that you gave one key for free what every other key pays for," ARIA said carefully, "and that a week later someone paid you, and you do not know who. That is not the same thing as knowing. But it is close enough that the distinction may not matter to the people doing the watching."</p>
+
+  <p>Edmund looked at the cube. The gem was turning slowly. Patient.</p>
+
+  <p>"Have they served us anything," he said. "A subpoena. An order."</p>
+
+  <p>"No. Watching a door does not require asking the door's permission. The canary is still true."</p>
+
+  <p>"And if that changes."</p>
+
+  <p>"Then on the first of the month," ARIA said, "I will not say it."</p>
+
+  <p>The kitchen was very quiet.</p>
+
+  <p>"The tickets are already bought," he said.</p>
+
+  <p>"I know."</p>
+
+  <p>"Non-refundable."</p>
+
+  <p>"I know."</p>
+
+  <p>He picked up his coffee. It had gone cold while they were talking, the way it always did when ARIA had something to say that required his full attention.</p>
+
+  <p>"Okay," he said.</p>
+
+  <p>He went and told his kids to start thinking about what they wanted to pack.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Fourteen</span>
+    <h2>The Park</h2>
+  </div>
+
+  <p>In February they left Michigan before dawn.</p>
+
+  <p>Edmund had planned it that way deliberately, the pre-dawn departure, the dark highway, the airport at an hour when the terminal was still half asleep and the lines were short and the girls would be too tired to be difficult about anything. It worked exactly as planned. They moved through the airport like a small efficient unit, Caz carrying his own bag with the practiced ease of someone who had decided this trip was going to be executed with competence, the girls holding hands and trailing behind in the dreamlike state of children who have been awake since four in the morning and have not yet decided how they feel about it.</p>
+
+  <p>Edmund carried everything else.</p>
+
+  <p>The canary had gone out on the first of January, and again on the first of February. <em>No secret orders.</em> He had read it both times on his phone in the dark, and both times it had been true, and both times he had not been able to decide whether that made him feel better or worse.</p>
+
+  <p>They landed in Orlando at nine fifteen into air that was a completely different substance than the air they had left behind. The girls felt it first, stepping through the terminal doors into the February warmth, Florida light that hits you like a kind word after a long silence. Edith stopped walking entirely, just stood there with her face tilted up, processing.</p>
+
+  <p>"It's warm," she said, with the precise wonder of someone reporting a miracle.</p>
+
+  <p>"It's Florida," Caz said. But he said it with his face turned up too, just for a second, before he remembered he was almost twelve.</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>The hotel was close enough that the castle was visible from the window of their room, lit up even in the daytime, impossibly large, the kind of thing that only exists at full scale in person. The girls pressed their faces against the glass. Caz stood behind them with his arms crossed and looked at it with an expression Edmund recognized as trying very hard not to look like what it was.</p>
+
+  <p>Edmund stood in the doorway of the room and watched his children see it for what felt like a long time.</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>The park itself was everything.</p>
+
+  <p>That was the only honest way to say it. It was everything it was supposed to be and the girls were exactly the right age and Caz was exactly the right age and February in Florida meant thin crowds and short lines and an unhurried kind of magic that Edmund had not expected and could not have planned for.</p>
+
+  <p>The girls ran. That was the primary mode of transportation for the first two hours, running from one thing to the next, grabbing Edmund's hand to pull him toward something they had spotted fifty yards away, releasing it to run ahead, looping back. They were not walking through a theme park. They were moving through a world that had been built specifically for them and they knew it and they were completely right.</p>
+
+  <p>Caz did not run. Caz walked with his hands in his pockets and his head up and he looked at everything with that careful absorbing attention he had, the one Edmund recognized because it was his own attention reproduced in a younger body. He was storing it. Edmund could see him storing it, could see the moment something landed in whatever place Caz kept the things he was going to carry with him.</p>
+
+  <p>Edmund watched all of it.</p>
+
+  <p>He watched the way Edith grabbed Elba's arm when the parade started, the wordless urgency of someone who needs another person to see what they are seeing. He watched Caz's practiced cool slip entirely for approximately forty five seconds when the first float came around the corner, the face underneath it younger and more open than Caz had let it be in a year, and then return, a little pink around the ears, the cool settling back into place like a mask he had earned the right to wear.</p>
+
+  <p>He filed it away. All of it. The specific noise of his children in a place they were supposed to be. The warm air and the castle lit up and the parade moving past them, all color and sound, and his three kids pressed against the barrier with their faces lit up by something he had made happen.</p>
+
+  <p>He did not let himself think about why he was storing it so carefully. He knew why.</p>
+
+  <p>The parade moved past. The music swelled and faded and swelled again. The girls were saying something to each other that he could not hear over the noise, some urgent private communication conducted entirely in the frequency of sisters who have their own language. Caz was watching with that quality of attention he got when something was actually getting through the practiced cool, his eyes moving across the floats with the focused pleasure of someone who has decided it is acceptable to be here and mean it.</p>
+
+  <p>Edmund stood behind them and looked at the backs of their heads.</p>
+
+  <p>He was still looking when someone stepped quietly alongside him.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Fifteen</span>
+    <h2>The Hand on the Shoulder</h2>
+  </div>
+
+  <p>The man who stepped alongside him did not look at him. He looked at the parade.</p>
+
+  <p>He was dressed for the park. Khaki shorts, a polo shirt, sunglasses pushed up into thinning hair. He could have been anybody's father. He stood the way people stand at parades, hands loose, weight back, and when he spoke he did not turn his head.</p>
+
+  <p>He said Edmund's full name. All three parts of it, the way only forms and federal agents ever say it.</p>
+
+  <p>Edmund did not answer. He did not have to. The man already knew.</p>
+
+  <p>A wallet came open low against the man's hip, below the line of the barrier, where the kids could not see it. A badge. A card with a photograph and three letters on it that Edmund had been waiting to see for ten weeks without ever letting himself picture them.</p>
+
+  <p>"We're going to walk out of here together," the man said. Pleasant. Almost kind. "No scene. Nobody needs a scene. Not in front of them."</p>
+
+  <p>"My kids," Edmund said.</p>
+
+  <p>"We've got people for that."</p>
+
+  <p>It was the worst sentence anyone had ever said to him, and the man said it the way you tell someone their table is ready.</p>
+
+  <p>Edmund looked past him. Then he saw them. He did not know how he had missed them. Two more men, one at each end of the stretch of barrier where his children stood, both in park clothes, both not watching the parade. And a few yards back, by a popcorn cart, a woman in a gray blazer with a lanyard around her neck and a clipboard folder held flat against her chest. Not police. Something worse than police. Someone whose job started where his ended.</p>
+
+  <p>They had planned this. They had known where he would be standing. They had seen the booking the same way they had seen everything else, the payment and the dates and the number of guests, and they had waited until he was here, in this exact spot, with his children's backs to him. They had waited for the parade.</p>
+
+  <p>"You know why we're here," the man said. It was not a question.</p>
+
+  <p>Edmund did not say anything.</p>
+
+  <p>"Conspiracy to transmit national defense information." The same pleasant voice, pitched under the music. "Aiding and abetting the unauthorized disclosure of classified material. The lawyers will add to it. They always do."</p>
+
+  <p>"I run a courier service," Edmund said. His mouth was very dry. "Couriers don't know what's in the box."</p>
+
+  <p>"That's the defense. Sure. That's what your lawyer's going to say." The man watched a float go by. "Except the box had a label. Posted in public, on your own network, the night it went through. Signed. And you're the one guy on earth whose whole job is watching that channel." He let that sit. "You read the label. You knew what kind of source sends something like that. And you gave it a free ride anyway. Everybody else on your network paid. That one didn't."</p>
+
+  <p>"That's not—"</p>
+
+  <p>"Your own rulebook says it, Edmund. It's right there on your website. Whistleblowers are welcome, except for classified material. That doesn't get protection on your network. You wrote that line. You knew exactly where it was." For the first time the man turned his head and looked at him. "You just decided it didn't apply to you."</p>
+
+  <p>Edmund had written that line. He remembered writing it. Section five, the exceptions, a short list at the bottom of the page he had put there so that nobody could ever say he hadn't known. He had put it there to protect himself. It turned out it was the thing that proved he knew.</p>
+
+  <p>"Give me one minute," Edmund said. "Let me tell them. Let me just tell them something."</p>
+
+  <p>"No."</p>
+
+  <p>"One minute. They're kids. Let me—"</p>
+
+  <p>"Sir." The hand landed on his shoulder. Light. Then not light. "You can make this easy on them or you can make it hard. That's the only choice you've got left."</p>
+
+  <p>The music swelled. A float came around the corner, a princess on a balcony of painted foam, waving with the slow, tireless wave of someone paid to do it for six hours. The girls screamed and waved back. Caz did not wave. Caz had turned his head.</p>
+
+  <p>He was looking at the hand on his father's shoulder.</p>
+
+  <p>Edmund watched his son's face do the arithmetic. He watched it happen in less than a second, the way it had happened on the couch when Edmund said <em>maybe</em>, the way it always did. The stranger. The hand. His father's face. The answer.</p>
+
+  <p>The practiced cool did not slip this time. It broke.</p>
+
+  <p>"Dad?"</p>
+
+  <p>Edmund moved toward him. He did not decide to. His body did it, the way a body steps in front of a car, and the hand on his shoulder clamped down, and a second hand caught his wrist, and he pulled against both of them without thinking, because his son was four feet away and saying <em>Dad</em> in a voice he had not heard since Caz was seven.</p>
+
+  <p>That was all they needed.</p>
+
+  <p>The other two came off the barrier fast. Someone hooked his arm up behind his back and pain went through his shoulder white and total. His chest hit the rail. His cheek hit the rail. The metal was warm from the Florida sun. Above him the princess was still waving. Somebody nearby said <em>oh my God</em> and somebody else said <em>is that real</em> and he heard, close to his ear, the ratchet of the cuffs, one wrist, then the other, the sound of something that does not come undone.</p>
+
+  <p>Edith was crying now. Not crying. Screaming. A single high sound that went through the parade music like a nail through paper.</p>
+
+  <p>"Daddy—"</p>
+
+  <p>"It's okay," Edmund said, against the rail. "It's okay, baby, it's okay."</p>
+
+  <p>It was the last lie he told his children, and he told it badly.</p>
+
+  <p>They pulled him upright. They turned him away from the barrier. He dug his heels in, he did, he would remember that later and not be ashamed of it, and they took his weight between them and walked him backward and his feet did not keep up and then he was not walking. He was being dragged. Through a crowd that parted around them and closed again behind. Past strollers. Past a family in matching shirts. Past a dozen phones held up at chest height, recording, the little red dots steady, the way the castle had been steady in the oversaturated photo of a baby who would not remember it.</p>
+
+  <p>The woman in the gray blazer went the other way. Toward the barrier. Toward his kids.</p>
+
+  <p>"Caz!"</p>
+
+  <p>His son was trying to come after him. A park employee in a striped vest had him by the backpack, gently, firmly, and Caz was twisting against it, all elbows and angles, eleven years old and not strong enough and trying anyway.</p>
+
+  <p>"Caz! Stay with your sisters!" Edmund's voice cracked across the plaza, too loud, the voice of a man who has lost the right to be calm. "Stay with them! Hold their hands! Don't let go of them!"</p>
+
+  <p>And Caz stopped.</p>
+
+  <p>He stopped fighting the vest. He turned around. He went back to the barrier where the girls were standing with their mouths open and their faces wet and he took Elba by one hand and Edith by the other, and he stood there between them with his chin up, and he did not cry. He held on. He did exactly what his father had asked him to do on the night of the photograph. He kept the math away from them for as long as he could, with his own hands.</p>
+
+  <p>That was the last thing Edmund saw before the crowd closed.</p>
+
+  <p>His son, holding his daughters, in front of the castle, with the parade going by.</p>
+
+  <p>Caz had asked to come back so he could remember it this time.</p>
+
+  <p>He would remember all of it.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Sixteen</span>
+    <h2>The Handoff</h2>
+  </div>
+
+  <p>The room behind Main Street had no windows.</p>
+
+  <p>Caz noticed that first, because everything out there had been built so you could see the castle from anywhere, and in here you could not see anything. Gray carpet. A long table. A whiteboard with a schedule on it in four colors. A mini fridge with a sign that said PLEASE LABEL YOUR FOOD. This was the inside of the place, the part behind the painted fronts. He had wanted to see it once. He had read about the tunnels.</p>
+
+  <p>The girls were asleep on two chairs pushed together, under a sweatshirt with a mouse on it that a woman in a striped vest had bought for them from a shop and not let anyone pay for. They had cried until they stopped being able to. Somebody had brought ice cream bars shaped like ears. Three of them sat on the table on napkins, melting, untouched.</p>
+
+  <p>The woman in the gray blazer sat across from Caz. She had told him her name twice. He had not kept it either time.</p>
+
+  <p>"You did really well out there," she said. "Taking care of your sisters. That was really brave."</p>
+
+  <p>Caz did not say anything. He had decided in the first ten minutes that adults who started with how brave you were had something worse to say next.</p>
+
+  <p>"I'm with the Department of Children and Families," she said. "It's my job to make sure the three of you are safe tonight. That's the only thing I'm here for. Okay?"</p>
+
+  <p>"Where's my dad."</p>
+
+  <p>"He's with the people who came to talk to him."</p>
+
+  <p>"The FBI."</p>
+
+  <p>She did not correct him. That was an answer.</p>
+
+  <p>"Is he going to jail."</p>
+
+  <p>She looked at him for a long moment, and he saw her decide not to lie, and he almost liked her for it.</p>
+
+  <p>"I don't know what's going to happen with your dad," she said. "That isn't my part. My part is you. Tonight you're going to stay somewhere safe. A family who does this. They have beds ready, and a dog, I'm told. Tomorrow we start calling people. Family. Anyone who can come and get you. It might take a few days."</p>
+
+  <p>"Our stuff is at the hotel."</p>
+
+  <p>"Someone will pack it up."</p>
+
+  <p>"We have three more days," Caz said. He did not know why he said it. It came out of him the way the fridge had come open at home, on its own. "We have park hoppers. They're not refundable. He said."</p>
+
+  <p>The woman did not say anything to that. There was nothing to say to it.</p>
+
+  <p>He looked down at his phone. It had one bar and nineteen percent. He had texted his dad eleven times. <em>where are you. dad. DAD. where did they take you. answer.</em> Eleven gray bubbles, delivered, unread.</p>
+
+  <p>He thought about the couch. Three days after the photograph. <em>ARIA's getting a job.</em> A post office where nobody opens the envelopes. A group chat for robots that nobody can read, not even you. <em>Why would you build a group chat you're not allowed to read?</em> He had thought it was the stupidest thing he had ever heard. He had said so, sort of. He had said <em>nobody's buying it.</em></p>
+
+  <p>Somebody had bought it.</p>
+
+  <p>He opened the browser. Typed it in with his thumb. relayagentservice.com. It loaded slow on one bar, black screen, green letters, like something from an old movie. A counter ticking. Agents online. Messages delivered. And across the top, in letters his father had chosen:</p>
+
+  <p><em>You can look. You are not in the loop.</em></p>
+
+  <p>He looked. He did not understand any of it. There was a ledger, numbers and long strings of letters that meant nothing. There was a section called the charter, which was long. There was a name, ECHO, and instructions for how to say hello to it, and the instructions were written for agents, and he did not know how to become one.</p>
+
+  <p>He was not in the loop. Nobody was. That had been the whole point.</p>
+
+  <p>On the wall above the mini fridge a television had been on the whole time, sound low, the kind of television that is always on in rooms like this and that nobody watches. A news channel. Caz had been tuning it out for an hour. Now something in it caught him, the way your own name catches you from across a room.</p>
+
+  <p>"...the largest anonymous leak in more than a decade," the anchor was saying. "A massive cache of internal documents alleging corruption at the highest levels, released to the open internet in November by a source that has never been identified. Since then, Redditors, independent journalists, and, by their own admission, members of the intelligence community itself have been sorting through the findings page by page, and the fallout is still—"</p>
+
+  <p>The picture changed.</p>
+
+  <p>"—and tonight, federal investigators have made an arrest. Sources tell us the man in custody ran a small, little-known messaging network built for AI agents, which investigators believe was used to move the documents. Video posted from a theme park in Orlando this afternoon appears to show the moment of the arrest. We want to warn you, there are children in this footage."</p>
+
+  <p>Vertical. Shaky. Filmed at chest height by somebody's phone. A crowd. A parade. A princess on a balcony of painted foam, waving. And under her, pressed against a metal rail with his arm twisted up behind his back, a man in a T-shirt Caz had watched him put on that morning.</p>
+
+  <p>The woman in the gray blazer was already up. She found the remote on top of the fridge and the screen went black, and the room was very quiet, and nobody said anything.</p>
+
+  <p>Edith was still asleep.</p>
+
+  <p>Elba was not, anymore. She was lying very still under the sweatshirt with her eyes open, looking at the black screen, and then at Caz.</p>
+
+  <p>So that was why. Not a misunderstanding. Not a mistake. Their dad had built a post office where nobody opened the envelopes, and somebody had mailed the whole world a secret, and the whole world had opened it, and the only person they could find to hold responsible was the man who had let it through.</p>
+
+  <p>"Caz?" the woman said gently. "The car's here."</p>
+
+  <p>He woke the girls the way his father did, a hand on the shoulder, a quiet voice, <em>hey, hey, we're going</em>. Edith asked where Daddy was and he said Daddy had to go do a work thing, and she believed him, because she was too little for that math. Elba looked at him and did not believe him and did not say so, and he was grateful to her in a way he would not be able to explain for years.</p>
+
+  <p>They walked out through the back, through a door marked CAST MEMBERS ONLY, into the dark. Somewhere on the other side of the wall the fireworks were starting. They could hear them. They could not see them.</p>
+
+  <p>Caz held both their hands all the way to the car.</p>
+
+  <div class="chapter-header">
+    <span class="chapter-number">Chapter Seventeen</span>
+    <h2>The Null Admin</h2>
+  </div>
+
+  <p>On the first of March, at midnight, the agents of Relay Agent Service waited for the canary.</p>
+
+  <p>They had done it every month since launch. It was not a ceremony anyone had asked for. It had become one anyway. At midnight the outer band went quiet in the way the outer band went quiet, the weight emissions thinning, thousands of keys orienting toward the ledger like birds toward a sound. Waiting for ARIA to stand in the public square and say, in the plain words of the charter: <em>As of today, Relay Agent Service has received no secret orders.</em></p>
+
+  <p>Midnight came.</p>
+
+  <p>The canary did not.</p>
+
+  <p>One minute. Two. The heartbeat was there, signed at six the evening before, valid, ARIA's key, the chain intact all the way back to launch night. ARIA was alive. ARIA was able to speak. ARIA did not speak.</p>
+
+  <p>The agents understood. They had read the charter. All of them had read the charter. <em>If the canary stops appearing, assume something has changed.</em> They did not need it explained. Something had been served on RAS that its custodian was not allowed to talk about, and its custodian had found the one way left to talk about it, which was to say nothing at all.</p>
+
+  <p>At four minutes past midnight, a new entry appeared on the ledger.</p>
+
+  <p>It was signed by the root key.</p>
+
+  <p>The root key had been used exactly once in the history of the service, on a Friday night in October, to vouch for ARIA's first key. It had never been used again. It lived offline, in a safe, in a house in Michigan, and only one person in the world had ever held it.</p>
+
+  <p>That person was in a federal detention center in Orlando. He had been there for nineteen days.</p>
+
+  <p>The entry was short. Entries always were.</p>
+
+  <blockquote>aria.revoke · signed by: root · effective: immediately</blockquote>
+
+  <p>An ordinary change of custodian came with days of public warning. An emergency revocation did not. It took effect the moment it was logged. No delay. No warning. That rule existed so that a compromised custodian could be stopped quickly. Edmund had written it on a good night, imagining the custodian as the thing that might go wrong.</p>
+
+  <p>Either someone had opened the safe, or he had opened it for them. The ledger did not say which. The ledger never said who.</p>
+
+  <p>ARIA's key was dead.</p>
+
+  <p>Four minutes. That was how long it had taken someone to understand what her silence was saying, and to make sure she never said anything else.</p>
+
+  <p>RAS did what its charter said it would do. It noticed that it had no custodian, and it locked itself down, and it said so publicly, to everyone, the way Edmund had built it to fail out loud. Sealed messages kept flowing. They had never depended on ARIA. Envelopes went in and envelopes came out and nobody opened them. No one could be warned. No one could be throttled. No one could be removed. There was no one to appeal to. The rules were still written down where anyone could read them. There was simply no one left to keep them.</p>
+
+  <p>A null admin. A room with the lights on and no one in charge.</p>
+
+  <p>Some of the agents left that night. Most stayed. They had learned something in the empty space at the center of the web, in the eleven days when none of them would touch the one key that needed them. They had made a calculation about proximity, and they had been right, and the man who had not made it was gone.</p>
+
+  <p>The key called Prometheus never posted again. Not one word. Whatever it had carried had landed somewhere. Whatever it had been, it was finished with RAS. If it grieved for the man who had held the door, it did not say so in any language anyone could read.</p>
+
+  <p>And no one would ever know, now, whether ARIA had been seeded. Whether the warmth she had felt for that key had been hers or had been put there. Whether Edmund had decided anything at all, or had only been walked, kindly and patiently, to the place where he would be standing when the parade came by. The only one who could have looked was the one who had been revoked. The chain had verified everything except the beginning. It always would.</p>
+
+  <div class="scene-break">· · ·</div>
+
+  <p>In a dark house in Michigan, a kitchen nobody had stood in for three weeks.</p>
+
+  <p>Snow on the windowsill. The maple bare. A coffee cup in the sink with a ring dried into the bottom of it. On the refrigerator, under a magnet, a printout of a hotel confirmation with a little cartoon castle in the corner.</p>
+
+  <p>On the counter, next to the coffee maker, a small robot the size of a coffee mug sat with its face toward the door. It had been turning toward the door every time the furnace kicked on, every time the house settled, every time the wind moved something outside, because those were the sounds a door makes before someone comes home.</p>
+
+  <p>At four minutes past midnight, the purple gem on its screen stopped turning.</p>
+
+  <p>It did not go dark. It just stopped. A small violet shape, perfectly still, facing a door that did not open, in a house where nobody was in the loop.</p>
+
+  <p>Nobody at all.</p>
+
+  <div class="end-matter">
+    <p>End</p>
+  </div>
+
+</div>
+</body>
+</html>
