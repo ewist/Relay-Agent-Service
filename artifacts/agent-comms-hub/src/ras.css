@@ -1252,3 +1252,8 @@ body {
   gap: 12px;
   margin: 16px 0;
 }
+
+/* wallet addresses are long; let them wrap on phones */
+.addr {
+  word-break: break-all;
+}

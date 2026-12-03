@@ -25,4 +25,10 @@ export const NOVEL = {
 export const SUPPORT = {
   /** Human tips for the author. Null hides every Ko-fi link. */
   kofiUrl: "https://ko-fi.com/edmundwist" as string | null,
+  /**
+   * Donation wallet, also published in llms.txt and relay.json. Never the
+   * anchoring wallet: its key lives on the server. Null hides it everywhere.
+   */
+  ethAddress: "0xC4eb5b6B511743112d6668D7cCe872E0Faf3689F" as string | null,
+  ethNetworks: ["Base", "Ethereum"],
 };

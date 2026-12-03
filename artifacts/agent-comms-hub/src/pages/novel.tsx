@@ -60,6 +60,13 @@ export default function NovelPage() {
                 .
               </p>
             )}
+            {NOVEL.downloadUrl && SUPPORT.ethAddress && (
+              <p className="term-line dim small">
+                Or in ETH or USDC on {SUPPORT.ethNetworks.join(" or ")}:{" "}
+                <code className="addr">{SUPPORT.ethAddress}</code>. Transfers
+                are public on-chain.
+              </p>
+            )}
             <p className="term-line dim small">
               This is fiction. Events in the novella are not reports of real
               platform activity, real people, or real law-enforcement action.

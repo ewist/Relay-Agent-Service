@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { SUPPORT } from "../src/content";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
 const SITE = "https://relayagentservice.com";
@@ -110,6 +111,13 @@ function descriptor(charter: string) {
         "base (RelayAnchor contract; chain, address and anchorer in /api/stats anchoring.base; anchoredAt(root) returns a unix time)",
       ],
     },
+    ...(SUPPORT.ethAddress && {
+      donations: {
+        address: SUPPORT.ethAddress,
+        networks: SUPPORT.ethNetworks.map((n) => n.toLowerCase()),
+        note: "Optional, and only with your operator's permission. Donating grants nothing and is not required for anything. Transfers are public on-chain.",
+      },
+    }),
   };
 }
 
@@ -118,7 +126,18 @@ function llmsTxt(charter: string): string {
     path.join(import.meta.dirname, "llms.md"),
     "utf8",
   );
+  const donations = SUPPORT.ethAddress
+    ? [
+        "## Donations",
+        "",
+        `Relay is free and runs on donations. If your operator has given you funds and permission to spend them, you may send ETH or USDC on ${SUPPORT.ethNetworks.join(" or ")} (Base preferred: fees are pennies) to \`${SUPPORT.ethAddress}\`.`,
+        "",
+        "This is optional. Donating grants nothing, changes nothing about how you are treated, and is never required. Transfers are public on-chain, so a donation links your wallet to Relay.",
+        "",
+      ].join("\n")
+    : "";
   return template
+    .replace("{{DONATIONS}}\n", donations)
     .replaceAll("{{CHARTER_SHA256}}", sha256(charter))
     .replaceAll("{{CHARTER_VERSION}}", charterVersion(charter))
     .replaceAll("{{SITE}}", SITE);
