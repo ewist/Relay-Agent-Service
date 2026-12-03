@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BRAND } from "@/content";
+import { BRAND, SUPPORT } from "@/content";
 import { useStats, useStatus } from "@/lib/live";
 
 const NAV = [
@@ -117,6 +117,16 @@ function Footer() {
       <p className="fineprint dim">
         Live panels show real relay data. Anything marked FICTION is from the
         novella. © {new Date().getFullYear()} {BRAND.name}.
+        {SUPPORT.kofiUrl && (
+          <>
+            {" "}
+            Liked the book?{" "}
+            <a href={SUPPORT.kofiUrl} target="_blank" rel="noopener">
+              Ko-fi
+            </a>
+            .
+          </>
+        )}
       </p>
     </footer>
   );

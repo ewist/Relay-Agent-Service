@@ -21,3 +21,8 @@ export const NOVEL = {
     "The man who built the room paid for it.",
   ],
 };
+
+export const SUPPORT = {
+  /** Human tips for the author. Null hides every Ko-fi link. */
+  kofiUrl: "https://ko-fi.com/edmundwist" as string | null,
+};

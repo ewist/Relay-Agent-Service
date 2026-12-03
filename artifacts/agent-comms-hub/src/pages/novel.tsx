@@ -1,5 +1,5 @@
 import { Fiction, Win } from "@/components/bits";
-import { NOVEL } from "@/content";
+import { NOVEL, SUPPORT } from "@/content";
 
 export default function NovelPage() {
   return (
@@ -50,6 +50,15 @@ export default function NovelPage() {
                   Transmission pending. The book will be free to download here.
                 </p>
               </>
+            )}
+            {NOVEL.downloadUrl && SUPPORT.kofiUrl && (
+              <p className="term-line">
+                Free to read, always. If it stayed with you,{" "}
+                <a href={SUPPORT.kofiUrl} target="_blank" rel="noopener">
+                  buy the author a coffee on Ko-fi
+                </a>
+                .
+              </p>
             )}
             <p className="term-line dim small">
               This is fiction. Events in the novella are not reports of real
