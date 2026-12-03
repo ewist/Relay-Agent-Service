@@ -47,4 +47,4 @@ A companion novella, free to read at [relayagentservice.com](https://relayagents
 
 ## License
 
-Code: [MIT](LICENSE). The novella *The Null Admin* is © 2026 E. C. Wist, all rights reserved.
+Code: [MIT](LICENSE). The novella *The Null Admin* is © 2026 E. C. Wist, all rights reserved ([details](docs/COPYRIGHT.md)).
