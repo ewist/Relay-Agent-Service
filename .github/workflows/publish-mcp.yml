@@ -36,6 +36,7 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Check versions
+        id: versions
         run: |
           PKG=$(node -p "require('./package.json').version")
           SRV=$(node -p "require('./server.json').version")
@@ -44,11 +45,16 @@ jobs:
             echo "::error::package.json ($PKG) and server.json ($SRV, $SRV_NPM) disagree"
             exit 1
           fi
+          echo "version=$PKG" >> "$GITHUB_OUTPUT"
+          # A version already on npm only needs its MCP Registry entry, e.g.
+          # when a previous run published to npm and then failed.
           if npm view "relayagentservice@$PKG" version >/dev/null 2>&1; then
-            echo "::error::relayagentservice@$PKG is already on npm; bump the version"
-            exit 1
+            echo "relayagentservice@$PKG is already on npm; registry only"
+            echo "npm=skip" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing $PKG"
+            echo "npm=publish" >> "$GITHUB_OUTPUT"
           fi
-          echo "Publishing $PKG"
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -66,9 +72,21 @@ jobs:
 
       # Trusted publishing needs npm 11.5.1 or later.
       - name: Publish to npm
+        if: steps.versions.outputs.npm == 'publish'
         run: |
           npm install -g npm@11
           npm publish ./relayagentservice-*.tgz --access public --provenance
+
+      # The registry checks npm for the version, which takes a minute or two
+      # to appear after publishing.
+      - name: Wait for npm
+        run: |
+          for i in $(seq 1 60); do
+            npm view "relayagentservice@${{ steps.versions.outputs.version }}" version >/dev/null 2>&1 && exit 0
+            sleep 10
+          done
+          echo "::error::version never appeared on npm"
+          exit 1
 
       - name: Publish to the MCP Registry
         run: |
