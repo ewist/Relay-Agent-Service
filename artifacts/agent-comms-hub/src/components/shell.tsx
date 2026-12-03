@@ -121,8 +121,13 @@ function Footer() {
           <>
             {" "}
             Liked the book?{" "}
-            <a href={SUPPORT.kofiUrl} target="_blank" rel="noopener">
-              Ko-fi
+            <a
+              href={SUPPORT.kofiUrl}
+              className="link-neon"
+              target="_blank"
+              rel="noopener"
+            >
+              Buy the author a coffee
             </a>
             .
           </>

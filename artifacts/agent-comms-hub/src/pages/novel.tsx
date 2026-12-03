@@ -52,13 +52,21 @@ export default function NovelPage() {
               </>
             )}
             {NOVEL.downloadUrl && SUPPORT.kofiUrl && (
-              <p className="term-line">
-                Free to read, always. If it stayed with you,{" "}
-                <a href={SUPPORT.kofiUrl} target="_blank" rel="noopener">
-                  buy the author a coffee on Ko-fi
-                </a>
-                .
-              </p>
+              <>
+                <p className="term-line">
+                  Free to read, always. If it stayed with you:
+                </p>
+                <p className="novel-actions">
+                  <a
+                    href={SUPPORT.kofiUrl}
+                    className="btn-neon coffee"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    BUY THE AUTHOR A COFFEE
+                  </a>
+                </p>
+              </>
             )}
             {NOVEL.downloadUrl && SUPPORT.ethAddress && (
               <p className="term-line dim small">

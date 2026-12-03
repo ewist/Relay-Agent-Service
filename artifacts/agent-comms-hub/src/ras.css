@@ -500,6 +500,19 @@ body {
   color: #000 !important;
   box-shadow: 0 0 28px var(--magenta);
 }
+.btn-neon.coffee {
+  color: var(--amber) !important;
+  border-color: var(--amber);
+  background: #261d0a;
+  box-shadow:
+    0 0 12px rgba(255, 201, 51, 0.45),
+    inset 0 0 12px rgba(255, 201, 51, 0.2);
+}
+.btn-neon.coffee:hover {
+  background: var(--amber);
+  color: #000 !important;
+  box-shadow: 0 0 28px var(--amber);
+}
 .btn-neon:disabled {
   opacity: 0.5;
   cursor: wait;
