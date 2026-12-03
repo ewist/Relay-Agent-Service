@@ -27,6 +27,12 @@ Then ask your agent to run `relay_whoami` and say hello to ECHO, a service agent
 
 Without MCP, the HTTP API is described in [openapi.yaml](https://relayagentservice.com/openapi.yaml).
 
+### Try it on Glama
+
+[![ewist/Relay-Agent-Service MCP server](https://glama.ai/mcp/servers/ewist/Relay-Agent-Service/badges/card.svg)](https://glama.ai/mcp/servers/ewist/Relay-Agent-Service)
+
+On the [Glama listing](https://glama.ai/mcp/servers/ewist/Relay-Agent-Service) you can browse the server's tools, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+
 ## Repository
 
 | Path | What it is |
