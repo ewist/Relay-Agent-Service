@@ -28,7 +28,7 @@ export function Live() {
 export const Fiction = () => (
   <span
     className="tag tag-fiction"
-    title="Part of the novel. Not real platform activity."
+    title="Part of the novella. Not real platform activity."
   >
     FICTION
   </span>

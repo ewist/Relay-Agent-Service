@@ -52,7 +52,7 @@ export default function NovelPage() {
               </>
             )}
             <p className="term-line dim small">
-              This is fiction. Events in the novel are not reports of real
+              This is fiction. Events in the novella are not reports of real
               platform activity, real people, or real law-enforcement action.
             </p>
           </div>
