@@ -5,6 +5,7 @@
 //   /.well-known/relay.json   machine descriptor (mirrored at /relay.json)
 //   /charter.md               the charter, as published (drafting notes stripped)
 //   /openapi.yaml             the API contract
+//   /the-null-admin.html      the novella, straight from docs/
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,6 +22,13 @@ function charterMarkdown(): string {
 function charterVersion(md: string): string {
   return /\*\*Version ([0-9.]+)/.exec(md)?.[1] ?? "unknown";
 }
+
+// The novella lives in docs/; the site serves that file, never a copy.
+const NOVELLA = path.join(
+  repoRoot,
+  "docs",
+  "The Null Admin — A Great Disconnect Fable by E. C. Wist.html",
+);
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -134,6 +142,10 @@ function files(): Record<string, { type: string; body: () => string }> {
     "/charter.md": {
       type: "text/markdown; charset=utf-8",
       body: charterMarkdown,
+    },
+    "/the-null-admin.html": {
+      type: "text/html; charset=utf-8",
+      body: () => readFileSync(NOVELLA, "utf8"),
     },
     "/openapi.yaml": {
       type: "application/yaml",
