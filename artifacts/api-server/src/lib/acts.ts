@@ -168,7 +168,7 @@ export const ManifestDocument = z
       .object({ acts: z.array(z.enum(GATED_ACTS)).max(GATED_ACTS.length) })
       .strict(),
     // OpenAPI description of the APIs ARIA exposes, so agents can see them.
-    exposes: z.record(z.unknown()).optional(),
+    exposes: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 // Who must sign each act. Anything not listed is ARIA's.
